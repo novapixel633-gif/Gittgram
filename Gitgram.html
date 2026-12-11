@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gitgram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --surface-card: rgba(19, 19, 22, 0.82);
+      --surface-elevated: rgba(28, 28, 33, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f4f4f6;
+      --text-secondary: #8e8e98;
+      --wallpaper-dim: 0.72;
+    }
+
+    html.light-theme {
+      --bg-base: #f2f2f5;
+      --surface-card: rgba(255, 255, 255, 0.84);
+      --surface-elevated: rgba(244, 244, 248, 0.92);
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --text-primary: #09090b;
+      --text-secondary: #52525b;
+      --wallpaper-dim: 0.25;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-display {
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    /* Matte Blackish Translucent Surfaces */
+    .matte-card {
+      background: var(--surface-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .matte-input {
+      background: var(--surface-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .floating-pill-nav {
+      background: rgba(14, 14, 17, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    html.light-theme .floating-pill-nav {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Analog Film Grain Overlay */
+    .grain-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Story Ring */
+    .story-ring-active {
+      background: conic-gradient(from 180deg, #ffffff, #71717a, #e4e4e7, #ffffff);
+      padding: 2.5px;
+    }
+
+    /* Instagram-Style Floating Repost Badge Animation */
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+    .animate-float-badge {
+      animation: floatBadge 2.8s ease-in-out infinite;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      50% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+    .animate-heart-pop {
+      animation: heartPop 0.55s ease-out forwards;
+    }
+
+    .tap-scale {
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.96);
+    }
+
+    /* Vertical Snap Scroll Stream */
+    .reels-snap {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scroll-behavior: smooth;
+    }
+    .reel-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex justify-center selection:bg-white selection:text-black">
+
+  <!-- Custom Wallpaper Layer & Matte Dimmer -->
+  <div id="app-wallpaper-bg" class="fixed inset-0 bg-cover bg-center z-0 transition-opacity duration-300 opacity-0"></div>
+  <div id="app-wallpaper-dim" class="fixed inset-0 z-0 pointer-events-none" style="background: rgba(9, 9, 11, 0.78);"></div>
+  <div class="grain-layer"></div>
+
+  <!-- Main Mobile Shell -->
+  <div id="app-shell" class="relative z-10 w-full max-w-[460px] min-h-[100dvh] flex flex-col">
+
+    <!-- ==================== TOP HEADER (TEXT-ONLY BRAND + ACCOUNT SWITCHER) ==================== -->
+    <header id="main-header" class="sticky top-0 z-30 px-4 pt-3 pb-2.5 backdrop-blur-xl bg-black/55 border-b border-white/5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Text-Only Brand Header (No Logo Icon) -->
+          <h1 id="header-title" class="text-[23px] brand-display tracking-tight leading-none select-none">Gitgram</h1>
+
+          <!-- Multi-Account Switcher Pill -->
+          <button onclick="openAccountSwitcher()" class="tap-scale px-2.5 py-1 rounded-full matte-input flex items-center gap-1.5 text-[11.5px] font-extrabold truncate max-w-[165px]">
+            <span id="header-account-handle" class="truncate">@wagmi</span>
+            <span id="header-account-tick" class="hidden inline-flex items-center"></span>
+            <span class="text-zinc-400 text-[10px]">▾</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openNewChatHub()" title="New Chat, Group or Channel" class="tap-scale w-9 h-9 rounded-full matte-input flex items-center justify-center text-base font-extrabold">+</button>
+          <div class="relative">
+            <button onclick="toggleHeaderMenu()" title="Menu" class="tap-scale w-9 h-9 rounded-full matte-input flex items-center justify-center text-base font-extrabold">⋮</button>
+            <div id="header-dropdown" class="hidden absolute right-0 mt-2 w-52 matte-card rounded-2xl p-1.5 shadow-2xl z-50 animate-sheet-up">
+              <button onclick="toggleDayNightMode(); toggleHeaderMenu();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-[12.5px] font-extrabold flex items-center justify-between">
+                <span>Theme Mode</span>
+                <span id="theme-mode-label" class="text-zinc-400 text-[11px]">Night</span>
+              </button>
+              <button onclick="openWallpaperModal(); toggleHeaderMenu();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-[12.5px] font-extrabold flex items-center justify-between">
+                <span>Wallpaper Image</span>
+                <span class="text-zinc-400 text-[11px]">Custom</span>
+              </button>
+              <button onclick="openGroupCreateModal(); toggleHeaderMenu();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-[12.5px] font-extrabold">New Group</button>
+              <button onclick="openChannelCreateModal(); toggleHeaderMenu();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-[12.5px] font-extrabold">New Channel</button>
+              <button onclick="openAccountSwitcher(); toggleHeaderMenu();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-[12.5px] font-extrabold">Switch / Add Account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live @username Search Bar -->
+      <div id="header-search-container" class="mt-2.5 relative">
+        <div class="matte-input rounded-2xl px-3.5 py-2 flex items-center gap-2">
+          <span class="text-zinc-400 text-xs font-extrabold">⌕</span>
+          <input id="global-search-input" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Search real @username, chats, or groups..." class="w-full bg-transparent text-[13px] font-bold placeholder-zinc-500 focus:outline-none" />
+          <button id="clear-search-btn" onclick="clearGlobalSearch()" class="hidden text-xs font-extrabold text-zinc-400 px-1.5">✕</button>
+        </div>
+        <!-- Live Search Results Popover -->
+        <div id="search-results-popover" class="hidden absolute inset-x-0 mt-1.5 matte-card rounded-2xl p-2 shadow-2xl z-40 max-h-72 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT VIEWS ==================== -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- ==================== TAB 1: CHATS, STORIES, GLOBAL CHAT, GROUPS & CHANNELS ==================== -->
+      <section id="tab-chats" class="px-4 pt-3 pb-28 space-y-3.5">
+
+        <!-- Single-Profile Stories Bar (Followed Creators + Your Single Profile Ring) -->
+        <div class="matte-card rounded-2xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">Stories</span>
+            <span id="story-count-label" class="text-[11px] font-bold text-zinc-500">0 active</span>
+          </div>
+          <div id="stories-strip" class="flex items-center gap-3.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <!-- Filter Pills: All, 1v1 Direct, Groups, Channels, Global Chat, Requests -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="setChatFilter('all')" data-cfilter="all" class="cfilter-btn tap-scale px-3.5 py-1.5 rounded-full text-[12px] font-extrabold bg-white text-black shrink-0">All</button>
+          <button onclick="setChatFilter('direct')" data-cfilter="direct" class="cfilter-btn tap-scale px-3.5 py-1.5 rounded-full text-[12px] font-extrabold matte-input text-zinc-300 shrink-0">1v1 Direct</button>
+          <button onclick="setChatFilter('group')" data-cfilter="group" class="cfilter-btn tap-scale px-3.5 py-1.5 rounded-full text-[12px] font-extrabold matte-input text-zinc-300 shrink-0">Groups</button>
+          <button onclick="setChatFilter('channel')" data-cfilter="channel" class="cfilter-btn tap-scale px-3.5 py-1.5 rounded-full text-[12px] font-extrabold matte-input text-zinc-300 shrink-0">Channels</button>
+          <button onclick="openGlobalChatRoom()" class="tap-scale px-3.5 py-1.5 rounded-full text-[12px] font-extrabold matte-input text-emerald-300 border border-emerald-400/25 shrink-0">🌐 Global Chat</button>
+          <button onclick="setChatFilter('requests')" data-cfilter="requests" class="cfilter-btn tap-scale px-3.5 py-1.5 rounded-full text-[12px] font-extrabold matte-input text-zinc-300 shrink-0">
+            Requests <span id="requests-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-white text-black text-[10px]">0</span>
+          </button>
+        </div>
+
+        <!-- Pinned Global Chat Card -->
+        <div onclick="openGlobalChatRoom()" class="tap-scale matte-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer border border-white/10">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-lg shrink-0">🌐</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="text-[14px] font-extrabold truncate">Global Chat</p>
+                <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9.5px] font-extrabold uppercase">Live</span>
+              </div>
+              <p id="global-chat-preview" class="text-[12px] font-semibold text-zinc-400 truncate">Public room for all real Gitgram accounts</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-zinc-400">Open →</span>
+        </div>
+
+        <!-- Chats / Groups / Channels / Requests List -->
+        <div id="chats-list-container" class="space-y-2"></div>
+      </section>
+
+      <!-- ==================== TAB 2: UNIFIED FULL-SCREEN SCROLL STREAM (CLIPS + IMAGE POSTS) ==================== -->
+      <section id="tab-clips" class="hidden h-[100dvh] relative flex flex-col bg-black">
+        <!-- Minimalist Top Overlay: Back, "Scroll" Label, Audio Toggle & Single "+" Upload Button -->
+        <div class="absolute top-3 inset-x-3 z-30 flex items-center justify-between pointer-events-none">
+          <div class="flex items-center gap-2 pointer-events-auto">
+            <button onclick="switchMainTab('chats')" class="tap-scale w-9 h-9 rounded-full matte-card flex items-center justify-center text-white text-sm shadow-xl">←</button>
+            <span class="px-3.5 py-1.5 rounded-full matte-card text-[13px] brand-display text-white shadow-xl">Scroll</span>
+          </div>
+          <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="scroll-mute-btn" onclick="toggleGlobalScrollMute()" title="Toggle Audio" class="tap-scale w-9 h-9 rounded-full matte-card flex items-center justify-center text-white text-sm shadow-xl">🔊</button>
+            <button onclick="openAddPostModal('clip')" title="Create Post or Clip" class="tap-scale w-9 h-9 rounded-full bg-white text-black flex items-center justify-center text-[20px] font-extrabold shadow-xl">+</button>
+          </div>
+        </div>
+
+        <!-- Vertical Snap-Scrolling Stream (Videos & Image Posts Combined) -->
+        <div id="clips-reels-container" class="reels-snap h-full w-full no-scrollbar"></div>
+      </section>
+
+      <!-- ==================== TAB 3: SETTINGS & BLUE TICK VERIFICATION ==================== -->
+      <section id="tab-settings" class="hidden px-4 pt-4 pb-28 space-y-4">
+
+        <!-- Current Account Summary Card -->
+        <div class="matte-card rounded-3xl p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="settings-avatar" class="w-12 h-12 rounded-full bg-zinc-800 border border-white/15 overflow-hidden flex items-center justify-center font-extrabold text-base shrink-0">W</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p id="settings-display-name" class="text-[15px] font-extrabold truncate">WAGMI</p>
+                <span id="settings-verified-badge" class="hidden inline-flex items-center"></span>
+              </div>
+              <p id="settings-handle" class="text-[12px] font-bold text-zinc-400 truncate">@wagmi</p>
+            </div>
+          </div>
+          <button onclick="switchMainTab('profile')" class="tap-scale px-3.5 py-1.5 rounded-full matte-input text-[12px] font-extrabold">Profile</button>
+        </div>
+
+        <!-- Privacy & Security: Public vs Private Account Toggle -->
+        <div class="matte-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-[15px] brand-display">Privacy & Security</h3>
+              <p class="text-[12px] font-semibold text-zinc-400">Public accounts are visible everywhere; Private accounts hide posts, clips, stories & lists until approved.</p>
+            </div>
+            <span id="privacy-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold shrink-0">🌐 Public</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-set-public" onclick="setAccountPrivacy(false)" class="tap-scale py-2.5 px-3 rounded-2xl text-[12.5px] font-extrabold bg-white text-black">🌐 Public Account</button>
+            <button id="btn-set-private" onclick="setAccountPrivacy(true)" class="tap-scale py-2.5 px-3 rounded-2xl text-[12.5px] font-extrabold matte-input text-zinc-300">🔒 Private Account</button>
+          </div>
+        </div>
+
+        <!-- Appearance & Wallpaper -->
+        <div class="matte-card rounded-3xl p-4 space-y-3">
+          <h3 class="text-[15px] brand-display">Appearance & Matte Wallpaper</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="toggleDayNightMode()" class="tap-scale py-2.5 px-3 rounded-2xl matte-input text-[12.5px] font-extrabold flex items-center justify-center gap-2">
+              <span>🌓</span>
+              <span id="settings-theme-text">Night Mode</span>
+            </button>
+            <button onclick="openWallpaperModal()" class="tap-scale py-2.5 px-3 rounded-2xl matte-input text-[12.5px] font-extrabold flex items-center justify-center gap-2">
+              <span>🖼️</span>
+              <span>Wallpaper Image</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GMAIL BLUE TICK VERIFICATION & OWNER DECISION SYSTEM -->
+        <div class="matte-card rounded-3xl p-4 space-y-3.5 border border-sky-400/20">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-[16px] brand-display">Have a Blue Tick Badge</h3>
+                <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 4.4L18.5 4.1L19.6 7.6L22.6 9.7L21.5 13.2L22.6 16.7L19.6 18.8L18.5 22.3L14.8 22L12 24.4L9.2 22L5.5 22.3L4.4 18.8L1.4 16.7L2.5 13.2L1.4 9.7L4.4 7.6L5.5 4.1L9.2 4.4L12 2ZM10.4 16.2L17.1 9.5L15.7 8.1L10.4 13.4L8.3 11.3L6.9 12.7L10.4 16.2Z"/></svg>
+              </div>
+              <p class="text-[12px] font-semibold text-zinc-400 mt-0.5">Send your auto-generated creator stats to the Owner Verification Gmail to receive official Blue Tick approval.</p>
+            </div>
+            <span id="bt-status-badge" class="px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 text-[10.5px] font-extrabold shrink-0">Not Submitted</span>
+          </div>
+
+          <!-- Requirements Checklist -->
+          <div class="matte-input rounded-2xl p-3 space-y-1.5 text-[12px] font-bold">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">Verification Requirements</p>
+            <div class="flex items-center justify-between">
+              <span>• Active Public Creator Profile & Username</span>
+              <span id="req-public-check" class="text-emerald-400 font-extrabold">Ready</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>• Published Posts / Clips & Audience Reach</span>
+              <span id="req-stats-summary" class="text-zinc-300 font-extrabold">0 followers • 0 clips</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>• Direct Gmail Review by Platform Owner</span>
+              <span class="text-sky-400 font-extrabold">Required</span>
+            </div>
+          </div>
+
+          <!-- Owner Verification Gmail Configuration -->
+          <div class="space-y-1.5">
+            <label class="text-[11.5px] font-extrabold text-zinc-400">Owner Verification Gmail (Editable)</label>
+            <div class="flex gap-2">
+              <input id="owner-gmail-input" type="email" value="owner.gitgram@gmail.com" class="flex-1 matte-input rounded-xl px-3 py-2 text-[12.5px] font-bold focus:outline-none" />
+              <button onclick="saveOwnerGmail()" class="tap-scale px-3.5 py-2 rounded-xl bg-white text-black text-[12px] font-extrabold">Save</button>
+            </div>
+            <p class="text-[11px] font-semibold text-zinc-500">Changing the Owner Gmail automatically routes future applications to the new Gmail address.</p>
+          </div>
+
+          <!-- Applicant Gmail Input -->
+          <div class="space-y-1.5">
+            <label class="text-[11.5px] font-extrabold text-zinc-400">Your Applicant Gmail</label>
+            <input id="applicant-gmail-input" type="email" placeholder="yourname@gmail.com" class="w-full matte-input rounded-xl px-3 py-2 text-[12.5px] font-bold focus:outline-none" />
+          </div>
+
+          <!-- Auto-Generated Verification Invitation Message -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[11.5px] font-extrabold text-zinc-400">Auto-Generated Verification Invitation</label>
+              <button onclick="copyVerificationMessage()" class="tap-scale px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-extrabold text-white">Copy Message</button>
+            </div>
+            <textarea id="verification-invite-text" rows="5" readonly class="w-full matte-input rounded-2xl p-3 text-[11.5px] font-semibold text-zinc-200 leading-relaxed focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="submitBlueTickApplication()" class="tap-scale py-2.5 px-3 rounded-2xl bg-sky-500 text-black text-[12.5px] font-extrabold">Submit Application</button>
+            <button onclick="openGmailComposeLink()" class="tap-scale py-2.5 px-3 rounded-2xl matte-input text-[12.5px] font-extrabold">Open Gmail App ↗</button>
+          </div>
+
+          <!-- Verification Thread & Owner Gmail Reply Console -->
+          <div class="matte-input rounded-2xl p-3 space-y-2.5 border border-white/10">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-extrabold text-zinc-300">Owner Gmail Reply Console & Verifier</span>
+              <span class="text-[10.5px] font-bold text-zinc-500">Auto-Decision Engine</span>
+            </div>
+            <p id="bt-decision-note" class="text-[11.5px] font-semibold text-zinc-400">No verification decision recorded yet. Submit an application and paste or trigger the Owner's Gmail reply below.</p>
+            <input id="owner-reply-input" type="text" placeholder='Paste Gmail reply (e.g. "Yes, approved!" or "Denied")' class="w-full matte-card rounded-xl px-3 py-2 text-[12px] font-bold focus:outline-none" />
+            <div class="flex gap-2">
+              <button onclick="processOwnerGmailReply()" class="tap-scale flex-1 py-2 rounded-xl bg-white text-black text-[11.5px] font-extrabold">Verify Gmail Reply</button>
+              <button onclick="quickOwnerDecision('Yes, alright we accepted your Blue Tick request!')" class="tap-scale px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 text-[11.5px] font-extrabold">Owner: Yes</button>
+              <button onclick="quickOwnerDecision('Denied. Meet more reach requirements first.')" class="tap-scale px-3 py-2 rounded-xl bg-rose-500/20 text-rose-300 text-[11.5px] font-extrabold">Owner: Deny</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 4: PROFILE VIEW ==================== -->
+      <section id="tab-profile" class="hidden px-4 pt-4 pb-28 space-y-4">
+
+        <!-- Profile Top Card -->
+        <div class="matte-card rounded-3xl p-4 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <!-- Single Profile Avatar Ring (Plays Segmented Stories When Active) -->
+            <div class="relative shrink-0">
+              <div id="my-profile-story-ring" onclick="handleMyAvatarTap()" class="w-20 h-20 rounded-full p-0.5 bg-white/15 cursor-pointer transition-transform active:scale-95">
+                <div id="my-profile-avatar" class="w-full h-full rounded-full bg-zinc-900 overflow-hidden flex items-center justify-center text-2xl font-extrabold">W</div>
+              </div>
+              <button onclick="openAddStoryModal()" title="Add Story" class="tap-scale absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white text-black font-extrabold text-base flex items-center justify-center shadow-lg border-2 border-black">+</button>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 id="my-profile-name" class="text-[18px] brand-display truncate">WAGMI</h2>
+                <span id="my-profile-tick" class="hidden inline-flex items-center"></span>
+              </div>
+              <p id="my-profile-handle" class="text-[12.5px] font-bold text-zinc-400 truncate">@wagmi</p>
+              <p id="my-profile-bio" class="text-[12.5px] font-semibold text-zinc-300 mt-1 line-clamp-2">Minimalist creator on Gitgram.</p>
+            </div>
+          </div>
+
+          <!-- 4 Live Counters: Followers, Following, Posts, Clips -->
+          <div class="grid grid-cols-4 gap-2 pt-1">
+            <button onclick="openFollowListModal(appState.me.username, 'followers')" class="tap-scale matte-input rounded-2xl py-2.5 text-center">
+              <p id="stat-followers" class="text-[16px] brand-display">0</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Followers</p>
+            </button>
+            <button onclick="openFollowListModal(appState.me.username, 'following')" class="tap-scale matte-input rounded-2xl py-2.5 text-center">
+              <p id="stat-following" class="text-[16px] brand-display">0</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Following</p>
+            </button>
+            <div class="matte-input rounded-2xl py-2.5 text-center">
+              <p id="stat-posts" class="text-[16px] brand-display">0</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Posts</p>
+            </div>
+            <div class="matte-input rounded-2xl py-2.5 text-center">
+              <p id="stat-clips" class="text-[16px] brand-display">0</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Clips</p>
+            </div>
+          </div>
+
+          <!-- Profile Actions -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="openEditProfileModal()" class="tap-scale py-2 rounded-2xl matte-input text-[12px] font-extrabold">Edit Profile</button>
+            <button onclick="openAddStoryModal()" class="tap-scale py-2 rounded-2xl matte-input text-[12px] font-extrabold">+ Add Story</button>
+            <button onclick="openAddPostModal('clip')" class="tap-scale py-2 rounded-2xl bg-white text-black text-[12px] font-extrabold">+ Post / Clip</button>
+          </div>
+        </div>
+
+        <!-- Profile Content Tabs: Posts, Clips, Reposts, Saved -->
+        <div class="matte-card rounded-2xl p-1 grid grid-cols-4 gap-1">
+          <button onclick="setProfileSubTab('posts')" data-ptab="posts" class="ptab-btn py-2 rounded-xl text-[12px] font-extrabold bg-white text-black">Posts</button>
+          <button onclick="setProfileSubTab('clips')" data-ptab="clips" class="ptab-btn py-2 rounded-xl text-[12px] font-extrabold text-zinc-400">Clips</button>
+          <button onclick="setProfileSubTab('reposts')" data-ptab="reposts" class="ptab-btn py-2 rounded-xl text-[12px] font-extrabold text-zinc-400">Reposts</button>
+          <button onclick="setProfileSubTab('saved')" data-ptab="saved" class="ptab-btn py-2 rounded-xl text-[12px] font-extrabold text-zinc-400">Saved</button>
+        </div>
+
+        <!-- Profile Grid / Empty State -->
+        <div id="profile-content-area" class="pt-1"></div>
+
+        <!-- Single "+" Create Post or Clip Button -->
+        <div class="pt-2 pb-4 flex justify-center">
+          <button onclick="openAddPostModal('clip')" class="tap-scale px-5 py-2.5 rounded-full bg-white text-black text-[13px] font-extrabold flex items-center gap-2 shadow-lg">
+            <span class="text-[16px] leading-none">+</span>
+            <span>Create Post or Clip</span>
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ==================== FLOATING MATTE BLACK TRANSLUCENT PILL BOTTOM NAV ==================== -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[92%] max-w-[420px] floating-pill-nav rounded-full px-1.5 py-1.5 z-30 flex items-center justify-between">
+      <button onclick="switchMainTab('chats')" data-mtab="chats" class="mtab-btn tap-scale flex-1 py-1.5 rounded-full flex flex-col items-center justify-center bg-white/10 text-white">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span class="text-[10.5px] font-extrabold mt-0.5">Chats</span>
+      </button>
+
+      <button onclick="switchMainTab('clips')" data-mtab="clips" class="mtab-btn tap-scale flex-1 py-1.5 rounded-full flex flex-col items-center justify-center text-zinc-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="4"/><polygon points="10 8.5 15.5 12 10 15.5 10 8.5" fill="currentColor"/></svg>
+        <span class="text-[10.5px] font-extrabold mt-0.5">Scroll</span>
+      </button>
+
+      <button onclick="switchMainTab('settings')" data-mtab="settings" class="mtab-btn tap-scale flex-1 py-1.5 rounded-full flex flex-col items-center justify-center text-zinc-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="text-[10.5px] font-extrabold mt-0.5">Settings</span>
+      </button>
+
+      <button onclick="switchMainTab('profile')" data-mtab="profile" class="mtab-btn tap-scale flex-1 py-1.5 rounded-full flex flex-col items-center justify-center text-zinc-400">
+        <div id="nav-profile-dot" class="w-5 h-5 rounded-full bg-zinc-700 overflow-hidden flex items-center justify-center text-[10px] font-extrabold text-white">W</div>
+        <span class="text-[10.5px] font-extrabold mt-0.5">Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ==================== FULL-SCREEN OVERLAYS & MODALS ==================== -->
+
+  <!-- 1. ACTIVE CHAT ROOM (1V1, GROUP, ANONYMOUS CHANNEL, GLOBAL CHAT) -->
+  <div id="chat-room-modal" class="hidden fixed inset-0 z-40 bg-black/95 backdrop-blur-xl flex justify-center">
+    <div class="w-full max-w-[460px] h-[100dvh] flex flex-col">
+      <!-- Room Top Bar -->
+      <div class="px-3.5 py-3 matte-card border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="closeChatRoom()" class="tap-scale w-9 h-9 rounded-full matte-input flex items-center justify-center text-sm font-extrabold shrink-0">←</button>
+          <div onclick="handleRoomHeaderClick()" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+            <div id="room-avatar" class="w-10 h-10 rounded-full bg-zinc-800 border border-white/15 overflow-hidden flex items-center justify-center font-extrabold text-sm shrink-0">G</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <h3 id="room-title" class="text-[15px] font-extrabold truncate">Chat</h3>
+                <span id="room-tick" class="hidden inline-flex items-center"></span>
+              </div>
+              <p id="room-subtitle" class="text-[11px] font-bold text-zinc-400 truncate">Online</p>
+            </div>
+          </div>
+        </div>
+        <div id="room-header-actions" class="flex items-center gap-1.5 shrink-0"></div>
+      </div>
+
+      <!-- Message Request Banner (For Private Account 1v1 or Pending Group Invite) -->
+      <div id="room-request-banner" class="hidden px-4 py-3 bg-zinc-900/95 border-b border-white/10"></div>
+
+      <!-- Messages Feed -->
+      <div id="room-messages-list" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5"></div>
+
+      <!-- Composer Bar -->
+      <div id="room-composer-area" class="p-3 matte-card border-t border-white/10">
+        <div id="room-gate-notice" class="hidden text-center py-2 text-[12px] font-extrabold text-amber-300"></div>
+        <form id="room-send-form" onsubmit="sendRoomMessage(event)" class="flex items-center gap-2">
+          <button type="button" onclick="document.getElementById('room-photo-input').click()" class="tap-scale w-10 h-10 rounded-full matte-input flex items-center justify-center text-base shrink-0">📷</button>
+          <input id="room-photo-input" type="file" accept="image/*" class="hidden" onchange="sendRoomPhoto(this)" />
+          <input id="room-text-input" type="text" placeholder="Message..." class="flex-1 matte-input rounded-full px-4 py-2.5 text-[13px] font-bold focus:outline-none" />
+          <button type="submit" class="tap-scale px-4 py-2.5 rounded-full bg-white text-black text-[12.5px] font-extrabold shrink-0">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. UNIVERSAL USER PROFILE VISITOR MODAL -->
+  <div id="visit-profile-modal" class="hidden fixed inset-0 z-40 bg-black/95 backdrop-blur-xl flex justify-center overflow-y-auto no-scrollbar">
+    <div class="w-full max-w-[460px] min-h-[100dvh] flex flex-col">
+      <div class="sticky top-0 z-10 px-4 py-3 matte-card border-b border-white/10 flex items-center justify-between">
+        <button onclick="closeVisitedProfile()" class="tap-scale w-9 h-9 rounded-full matte-input flex items-center justify-center text-sm font-extrabold">←</button>
+        <span id="visit-top-handle" class="text-[14px] brand-display">@user</span>
+        <div class="w-9"></div>
+      </div>
+
+      <div id="visit-profile-body" class="p-4 space-y-4 pb-16"></div>
+    </div>
+  </div>
+
+  <!-- 3. SINGLE-PROFILE SEGMENTED STORY VIEWER (UNLIMITED NATIVE VIDEO DURATION) -->
+  <div id="story-viewer-modal" class="hidden fixed inset-0 z-50 bg-black flex justify-center">
+    <div class="relative w-full max-w-[460px] h-[100dvh] bg-black flex flex-col justify-between overflow-hidden">
+      <!-- Segmented Progress Bars -->
+      <div id="story-progress-bars" class="relative z-20 px-3 pt-3 flex gap-1.5"></div>
+
+      <!-- Story Header -->
+      <div class="relative z-20 px-4 pt-2.5 flex items-center justify-between">
+        <div onclick="openVisitedFromStory()" class="flex items-center gap-2.5 cursor-pointer">
+          <div id="story-author-avatar" class="w-9 h-9 rounded-full bg-zinc-800 border border-white/25 overflow-hidden flex items-center justify-center font-extrabold text-xs text-white">U</div>
+          <div>
+            <div class="flex items-center gap-1">
+              <span id="story-author-name" class="text-[13.5px] font-extrabold text-white">@user</span>
+              <span id="story-author-tick" class="hidden inline-flex items-center"></span>
+            </div>
+            <p id="story-duration-label" class="text-[11px] font-bold text-zinc-300">0:00</p>
+          </div>
+        </div>
+        <button onclick="closeStoryViewer()" class="w-9 h-9 rounded-full bg-black/50 text-white font-extrabold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Tap Zones for Previous / Next Story -->
+      <div class="absolute inset-0 z-10 flex">
+        <div onclick="prevStorySlide()" class="w-1/3 h-full"></div>
+        <div onclick="nextStorySlide()" class="w-2/3 h-full"></div>
+      </div>
+
+      <!-- Story Media Container -->
+      <div id="story-media-stage" class="absolute inset-0 flex items-center justify-center bg-black"></div>
+
+      <!-- Story Caption -->
+      <div class="relative z-20 p-5 bg-gradient-to-t from-black/85 via-black/30 to-transparent">
+        <p id="story-caption-text" class="text-[14px] font-bold text-white text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. COMMENTS DRAWER (HEART COMMENT, PIN COMMENT & PROFILE NAVIGATION) -->
+  <div id="comments-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeCommentsModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-6 max-h-[82dvh] flex flex-col animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3"></div>
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 class="text-[16px] brand-display">Comments</h3>
+        <button onclick="closeCommentsModal()" class="text-xs font-extrabold text-zinc-400 px-2 py-1">Close</button>
+      </div>
+      <div id="comments-list-container" class="flex-1 overflow-y-auto no-scrollbar py-3 space-y-2.5"></div>
+      <form onsubmit="submitClipComment(event)" class="pt-2 border-t border-white/10 flex gap-2">
+        <input id="new-comment-input" type="text" placeholder="Add a comment..." class="flex-1 matte-input rounded-full px-4 py-2 text-[13px] font-bold focus:outline-none" />
+        <button type="submit" class="tap-scale px-4 py-2 rounded-full bg-white text-black text-[12.5px] font-extrabold">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. SHARE CLIP / POST MODAL (IN-APP FORWARD + COPY LINK) -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeShareModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3.5 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-[16px] brand-display">Share to Chats or External</h3>
+        <button onclick="closeShareModal()" class="text-xs font-extrabold text-zinc-400">Close</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="copyCurrentShareLink()" class="tap-scale flex-1 py-2.5 rounded-2xl bg-white text-black text-[12.5px] font-extrabold">Copy Link</button>
+        <button onclick="nativeWebShare()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[12.5px] font-extrabold">Share External ↗</button>
+      </div>
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">Send in Gitgram</p>
+      <div id="share-targets-list" class="max-h-52 overflow-y-auto no-scrollbar space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 6. CREATE POST OR CLIP MODAL (UNIFIED "+" SHEET) -->
+  <div id="add-post-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeAddPostModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 max-h-[90dvh] overflow-y-auto no-scrollbar animate-sheet-up space-y-3.5">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-[17px] brand-display">Create Post or Clip</h3>
+        <div class="matte-input rounded-full p-1 flex gap-1">
+          <button type="button" id="btn-kind-clip" onclick="setUploadKind('clip')" class="px-3 py-1 rounded-full text-[11.5px] font-extrabold bg-white text-black">Video Clip</button>
+          <button type="button" id="btn-kind-post" onclick="setUploadKind('post')" class="px-3 py-1 rounded-full text-[11.5px] font-extrabold text-zinc-400">Image Post</button>
+        </div>
+      </div>
+
+      <div onclick="document.getElementById('post-file-input').click()" class="matte-input rounded-2xl p-4 text-center cursor-pointer border border-dashed border-white/15 hover:border-white/35 transition">
+        <div id="upload-preview-box" class="space-y-1">
+          <p class="text-2xl">+</p>
+          <p class="text-[13px] font-extrabold">Choose Video Clip or Image from Device</p>
+          <p class="text-[11.5px] font-semibold text-zinc-400">Publishes directly to Scroll & your Profile</p>
+        </div>
+      </div>
+      <input id="post-file-input" type="file" accept="video/*,image/*" class="hidden" onchange="handlePostMediaSelect(this)" />
+
+      <!-- Optional Image Filter Strip -->
+      <div id="upload-filter-bar" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="setUploadFilter('none')" class="px-3 py-1 rounded-full matte-input text-[11px] font-extrabold">Normal</button>
+        <button type="button" onclick="setUploadFilter('grayscale(100%) contrast(115%)')" class="px-3 py-1 rounded-full matte-input text-[11px] font-extrabold">Noir Grain</button>
+        <button type="button" onclick="setUploadFilter('contrast(120%) saturate(125%)')" class="px-3 py-1 rounded-full matte-input text-[11px] font-extrabold">Vivid</button>
+        <button type="button" onclick="setUploadFilter('sepia(35%) contrast(110%)')" class="px-3 py-1 rounded-full matte-input text-[11px] font-extrabold">Matte Warm</button>
+      </div>
+
+      <input id="post-caption-input" type="text" placeholder="Write a caption..." class="w-full matte-input rounded-2xl px-3.5 py-2.5 text-[13px] font-bold focus:outline-none" />
+      <input id="post-collab-input" type="text" placeholder="Tag collab @username (optional)" class="w-full matte-input rounded-2xl px-3.5 py-2.5 text-[13px] font-bold focus:outline-none" />
+
+      <div class="flex gap-2">
+        <button type="button" onclick="closeAddPostModal()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[13px] font-extrabold">Cancel</button>
+        <button id="publish-post-btn" type="button" onclick="publishPostOrClip()" class="tap-scale flex-1 py-2.5 rounded-2xl bg-white text-black text-[13px] font-extrabold">Publish Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. ADD STORY MODAL (ATTACHES TO SINGLE PROFILE RING, UNLIMITED VIDEO DURATION) -->
+  <div id="add-story-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeAddStoryModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3.5 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <h3 class="text-[17px] brand-display">Add to Your Profile Story Ring</h3>
+      <p class="text-[12px] font-semibold text-zinc-400">Videos play for their full native length with zero time cap.</p>
+
+      <div onclick="document.getElementById('story-file-input').click()" class="matte-input rounded-2xl p-4 text-center cursor-pointer border border-dashed border-white/15">
+        <div id="story-preview-box" class="space-y-1">
+          <p class="text-2xl">⭕</p>
+          <p class="text-[13px] font-extrabold">Select Photo or Video Clip</p>
+        </div>
+      </div>
+      <input id="story-file-input" type="file" accept="video/*,image/*" class="hidden" onchange="handleStoryFileSelect(this)" />
+      <input id="story-caption-input" type="text" placeholder="Story caption (optional)" class="w-full matte-input rounded-2xl px-3.5 py-2.5 text-[13px] font-bold focus:outline-none" />
+
+      <div class="flex gap-2">
+        <button onclick="closeAddStoryModal()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[13px] font-extrabold">Cancel</button>
+        <button id="publish-story-btn" onclick="publishStory()" class="tap-scale flex-1 py-2.5 rounded-2xl bg-white text-black text-[13px] font-extrabold">Add Story</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. NEW CHAT / GROUP / ANONYMOUS CHANNEL HUB & CREATION MODALS -->
+  <div id="new-chat-hub-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeNewChatHub()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <h3 class="text-[17px] brand-display">New Conversation</h3>
+      <button onclick="closeNewChatHub(); openGroupCreateModal();" class="tap-scale w-full matte-input rounded-2xl p-3.5 flex items-center justify-between text-left">
+        <div>
+          <p class="text-[14px] font-extrabold">👥 New Group</p>
+          <p class="text-[11.5px] font-semibold text-zinc-400">Add people by @username, custom photo, QR & invite gate</p>
+        </div>
+        <span>→</span>
+      </button>
+      <button onclick="closeNewChatHub(); openChannelCreateModal();" class="tap-scale w-full matte-input rounded-2xl p-3.5 flex items-center justify-between text-left">
+        <div>
+          <p class="text-[14px] font-extrabold">📢 New Anonymous Channel</p>
+          <p class="text-[11.5px] font-semibold text-zinc-400">Owner identity & follower list hidden; invite/QR only</p>
+        </div>
+        <span>→</span>
+      </button>
+      <button onclick="closeNewChatHub(); openJoinByLinkModal();" class="tap-scale w-full matte-input rounded-2xl p-3.5 flex items-center justify-between text-left">
+        <div>
+          <p class="text-[14px] font-extrabold">🔗 Join via Invite Link / Code</p>
+          <p class="text-[11.5px] font-semibold text-zinc-400">Paste a group or channel invite link</p>
+        </div>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div id="create-group-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeGroupCreateModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <h3 class="text-[17px] brand-display">Create Group</h3>
+      <div class="flex items-center gap-3">
+        <div onclick="document.getElementById('group-avatar-input').click()" id="new-group-avatar-preview" class="w-14 h-14 rounded-2xl matte-input flex items-center justify-center text-xl cursor-pointer overflow-hidden shrink-0">📷</div>
+        <input id="group-avatar-input" type="file" accept="image/*" class="hidden" onchange="previewEntityImage(this, 'new-group-avatar-preview', 'group')" />
+        <input id="new-group-name" type="text" placeholder="Group Name" class="flex-1 matte-input rounded-2xl px-3.5 py-2.5 text-[13.5px] font-bold focus:outline-none" />
+      </div>
+      <input id="new-group-members" type="text" placeholder="Invite @usernames (comma separated)" class="w-full matte-input rounded-2xl px-3.5 py-2.5 text-[13px] font-bold focus:outline-none" />
+      <p class="text-[11px] font-semibold text-zinc-400">Invited users receive a Group Request. Group messaging unlocks once at least one member accepts.</p>
+      <div class="flex gap-2">
+        <button onclick="closeGroupCreateModal()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[13px] font-extrabold">Cancel</button>
+        <button onclick="createNewGroup()" class="tap-scale flex-1 py-2.5 rounded-2xl bg-white text-black text-[13px] font-extrabold">Create Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Anonymous Channel Modal -->
+  <div id="create-channel-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeChannelCreateModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <h3 class="text-[17px] brand-display">Create Anonymous Channel</h3>
+      <div class="flex items-center gap-3">
+        <div onclick="document.getElementById('channel-avatar-input').click()" id="new-channel-avatar-preview" class="w-14 h-14 rounded-2xl matte-input flex items-center justify-center text-xl cursor-pointer overflow-hidden shrink-0">📢</div>
+        <input id="channel-avatar-input" type="file" accept="image/*" class="hidden" onchange="previewEntityImage(this, 'new-channel-avatar-preview', 'channel')" />
+        <input id="new-channel-name" type="text" placeholder="Channel Name" class="flex-1 matte-input rounded-2xl px-3.5 py-2.5 text-[13.5px] font-bold focus:outline-none" />
+      </div>
+      <input id="new-channel-desc" type="text" placeholder="Channel description (optional)" class="w-full matte-input rounded-2xl px-3.5 py-2.5 text-[13px] font-bold focus:outline-none" />
+      <p class="text-[11px] font-semibold text-zinc-400">Owner identity & subscriber count/list are strictly hidden from subscribers. Only discoverable via Invite Link or QR code.</p>
+      <div class="flex gap-2">
+        <button onclick="closeChannelCreateModal()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[13px] font-extrabold">Cancel</button>
+        <button onclick="createNewChannel()" class="tap-scale flex-1 py-2.5 rounded-2xl bg-white text-black text-[13px] font-extrabold">Create Channel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join via Invite Link Modal -->
+  <div id="join-link-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeJoinByLinkModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <h3 class="text-[17px] brand-display">Join Group or Channel via Link</h3>
+      <input id="join-invite-code-input" type="text" placeholder="Paste invite link (e.g. gitgram.app/join/grp_...)" class="w-full matte-input rounded-2xl px-3.5 py-2.5 text-[13px] font-bold focus:outline-none" />
+      <div class="flex gap-2">
+        <button onclick="closeJoinByLinkModal()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[13px] font-extrabold">Cancel</button>
+        <button onclick="joinEntityByLink()" class="tap-scale flex-1 py-2.5 rounded-2xl bg-white text-black text-[13px] font-extrabold">Join Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. GROUP / CHANNEL INFO, QR CODE, ADD MEMBERS & CUSTOM IMAGE MODAL -->
+  <div id="entity-info-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeEntityInfoModal()">
+    <div id="entity-info-content" class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 max-h-[88dvh] overflow-y-auto no-scrollbar space-y-3.5 animate-sheet-up"></div>
+  </div>
+
+  <!-- 10. ACCOUNT SWITCHER MODAL (CREATE & SWITCH BETWEEN 8+ REAL ACCOUNTS) -->
+  <div id="account-switcher-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeAccountSwitcher()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 max-h-[85dvh] overflow-y-auto no-scrollbar space-y-3.5 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-[17px] brand-display">Accounts (Zero Fake Profiles)</h3>
+        <button onclick="closeAccountSwitcher()" class="text-xs font-extrabold text-zinc-400">Close</button>
+      </div>
+      <div id="accounts-list-box" class="space-y-2"></div>
+
+      <div class="matte-input rounded-2xl p-3 space-y-2.5 border border-white/10">
+        <p class="text-[12px] font-extrabold">Create Another Real Account</p>
+        <input id="new-acc-name" type="text" placeholder="Display Name (e.g. Alex)" class="w-full matte-card rounded-xl px-3 py-2 text-[12.5px] font-bold focus:outline-none" />
+        <input id="new-acc-handle" type="text" placeholder="Username (e.g. alex_dev)" class="w-full matte-card rounded-xl px-3 py-2 text-[12.5px] font-bold focus:outline-none" />
+        <button onclick="createAndSwitchAccount()" class="tap-scale w-full py-2.5 rounded-xl bg-white text-black text-[12.5px] font-extrabold">+ Create & Switch Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. EDIT PROFILE & WALLPAPER MODALS -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeEditProfileModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <h3 class="text-[17px] brand-display">Edit Profile</h3>
+      <div class="flex items-center gap-3">
+        <div onclick="document.getElementById('edit-avatar-file').click()" class="w-16 h-16 rounded-full matte-input flex items-center justify-center text-sm font-extrabold cursor-pointer overflow-hidden shrink-0">Change Photo</div>
+        <input id="edit-avatar-file" type="file" accept="image/*" class="hidden" onchange="updateMyAvatarFile(this)" />
+        <div class="flex-1 space-y-2">
+          <input id="edit-name-input" type="text" placeholder="Display Name" class="w-full matte-input rounded-xl px-3 py-2 text-[13px] font-bold focus:outline-none" />
+          <input id="edit-bio-input" type="text" placeholder="Bio" class="w-full matte-input rounded-xl px-3 py-2 text-[13px] font-bold focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeEditProfileModal()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[13px] font-extrabold">Cancel</button>
+        <button onclick="saveProfileEdits()" class="tap-scale flex-1 py-2.5 rounded-2xl bg-white text-black text-[13px] font-extrabold">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wallpaper Modal -->
+  <div id="wallpaper-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeWallpaperModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 space-y-3.5 animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+      <h3 class="text-[17px] brand-display">Custom Matte Wallpaper</h3>
+      <button onclick="document.getElementById('wallpaper-file-input').click()" class="tap-scale w-full py-3 rounded-2xl bg-white text-black text-[13px] font-extrabold">Choose Wallpaper Image from Device</button>
+      <input id="wallpaper-file-input" type="file" accept="image/*" class="hidden" onchange="handleWallpaperUpload(this)" />
+      <div class="space-y-1">
+        <div class="flex justify-between text-[12px] font-bold text-zinc-400">
+          <span>Matte Black Dimmer</span>
+          <span id="dim-val-label">78%</span>
+        </div>
+        <input id="wallpaper-dim-slider" type="range" min="20" max="95" value="78" oninput="updateWallpaperDim(this.value)" class="w-full accent-white" />
+      </div>
+      <div class="flex gap-2">
+        <button onclick="clearCustomWallpaper()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[12.5px] font-extrabold">Reset Matte Black</button>
+        <button onclick="closeWallpaperModal()" class="tap-scale flex-1 py-2.5 rounded-2xl matte-input text-[12.5px] font-extrabold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. FOLLOWERS / FOLLOWING LIST MODAL -->
+  <div id="follow-list-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this) closeFollowListModal()">
+    <div class="w-full max-w-[460px] matte-card rounded-t-3xl p-4 pb-7 max-h-[75dvh] flex flex-col animate-sheet-up">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-2"></div>
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 id="follow-list-title" class="text-[16px] brand-display">Followers</h3>
+        <button onclick="closeFollowListModal()" class="text-xs font-extrabold text-zinc-400">Close</button>
+      </div>
+      <div id="follow-list-items" class="flex-1 overflow-y-auto no-scrollbar pt-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full matte-card border border-white/15 text-[12.5px] font-extrabold text-white shadow-2xl pointer-events-none"></div>
+
+  <script>
+    // ==================== INDEXEDDB BLOB STORAGE + DATAURL FALLBACK ====================
+    const MEDIA_DB_NAME = 'gitgram_media_db';
+    const MEDIA_STORE_NAME = 'blobs';
+    let _mediaDB = null;
+    const blobUrlCache = new Map();
+
+    function openMediaDB() {
+      if (_mediaDB) return Promise.resolve(_mediaDB);
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(MEDIA_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+            db.createObjectStore(MEDIA_STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          _mediaDB = e.target.result;
+          resolve(_mediaDB);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaBlobToIDB(fileOrBlob) {
+      const id = 'med_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const db = await openMediaDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+        tx.objectStore(MEDIA_STORE_NAME).put(fileOrBlob, id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      const url = URL.createObjectURL(fileOrBlob);
+      blobUrlCache.set(id, url);
+
+      if (fileOrBlob.size && fileOrBlob.size < 4 * 1024 * 1024) {
+        try {
+          const dataUrl = await new Promise((res, rej) => {
+            const reader = new FileReader();
+            reader.onload = () => res(reader.result);
+            reader.onerror = () => rej(reader.error);
+            reader.readAsDataURL(fileOrBlob);
+          });
+          if (typeof dataUrl === 'string') {
+            blobUrlCache.set(id + '_data', dataUrl);
+            try { localStorage.setItem('gitgram_med_fb_' + id, dataUrl); } catch {}
+          }
+        } catch {}
+      }
+      return id;
+    }
+
+    async function getMediaBlobUrl(mediaId) {
+      if (!mediaId) return '';
+      if (mediaId.startsWith('data:') || mediaId.startsWith('http') || mediaId.startsWith('blob:')) return mediaId;
+      if (blobUrlCache.has(mediaId)) return blobUrlCache.get(mediaId);
+      try {
+        const db = await openMediaDB();
+        const blob = await new Promise((resolve, reject) => {
+          const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
+          const req = tx.objectStore(MEDIA_STORE_NAME).get(mediaId);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          blobUrlCache.set(mediaId, url);
+          return url;
+        }
+      } catch {}
+      const fb = blobUrlCache.get(mediaId + '_data') || localStorage.getItem('gitgram_med_fb_' + mediaId) || '';
+      if (fb) blobUrlCache.set(mediaId, fb);
+      return fb;
+    }
+
+    async function hydrateMediaElements(root = document) {
+      const nodes = root.querySelectorAll('[data-media-id]');
+      for (const el of nodes) {
+        const mid = el.getAttribute('data-media-id');
+        if (!mid) continue;
+        const url = await getMediaBlobUrl(mid);
+        if (url && el.getAttribute('src') !== url) {
+          el.setAttribute('src', url);
+          if (el.tagName === 'VIDEO') {
+            el.load();
+            if (el.dataset.autoplayActive === 'true') {
+              el.play().catch(() => {
+                el.muted = true;
+                el.play().catch(() => {});
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // ==================== SHARED REAL MULTI-USER DATABASE (ZERO FAKE ACCOUNTS) ====================
+    const STORE_KEY = 'gitgram_state_final_v1';
+    const ACTIVE_SESSION_KEY = 'gitgram_session_final_v1';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('gitgram_sync') : null;
+
+    const verifiedTickSVG = `<svg class="w-4 h-4 text-sky-400 inline shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 4.4L18.5 4.1L19.6 7.6L22.6 9.7L21.5 13.2L22.6 16.7L19.6 18.8L18.5 22.3L14.8 22L12 24.4L9.2 22L5.5 22.3L4.4 18.8L1.4 16.7L2.5 13.2L1.4 9.7L4.4 7.6L5.5 4.1L9.2 4.4L12 2ZM10.4 16.2L17.1 9.5L15.7 8.1L10.4 13.4L8.3 11.3L6.9 12.7L10.4 16.2Z"/></svg>`;
+
+    function createDefaultUser(username, displayName) {
+      return {
+        username,
+        displayName,
+        bio: 'Minimalist creator on Gitgram.',
+        avatarMediaId: '',
+        isPrivate: false,
+        verified: false,
+        ownerGmail: 'owner.gitgram@gmail.com',
+        applicantGmail: '',
+        verificationStatus: 'Not Submitted',
+        verificationNote: '',
+        followers: [],
+        following: [],
+        followRequests: [],
+        stories: [],
+        posts: [],
+        clips: []
+      };
+    }
+
+    function loadInitialNetwork() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.users && Object.keys(parsed.users).length > 0) return parsed;
+        }
+      } catch {}
+      const initial = {
+        users: {
+          wagmi: createDefaultUser('wagmi', 'WAGMI')
+        },
+        directChats: {},
+        groups: {},
+        channels: {},
+        globalMessages: []
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    const appState = {
+      network: loadInitialNetwork(),
+      me: null,
+      activeTab: 'chats',
+      chatFilter: 'all',
+      profileSubTab: 'posts',
+      scrollMuted: false,
+      dayMode: false,
+      wallpaperMediaId: localStorage.getItem('gitgram_wallpaper_id') || '',
+      wallpaperDim: Number(localStorage.getItem('gitgram_wallpaper_dim') || 78),
+      activeChatId: null,
+      activeChatType: null, // 'direct' | 'group' | 'channel' | 'global'
+      visitedUsername: null,
+      activeCommentMediaId: null,
+      activeShareMediaId: null,
+      uploadKind: 'clip',
+      uploadFilter: 'none',
+      pendingMediaFile: null,
+      pendingStoryFile: null,
+      pendingGroupAvatarFile: null,
+      pendingChannelAvatarFile: null,
+      storyViewerUser: null,
+      storyViewerIndex: 0,
+      storyImageTimer: null
+    };
+
+    function ensureCurrentSession() {
+      let handle = sessionStorage.getItem(ACTIVE_SESSION_KEY) || localStorage.getItem(ACTIVE_SESSION_KEY) || 'wagmi';
+      if (!appState.network.users[handle]) {
+        handle = Object.keys(appState.network.users)[0] || 'wagmi';
+        if (!appState.network.users[handle]) {
+          appState.network.users[handle] = createDefaultUser('wagmi', 'WAGMI');
+        }
+      }
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, handle);
+      localStorage.setItem(ACTIVE_SESSION_KEY, handle);
+      appState.me = appState.network.users[handle];
+    }
+
+    function saveNetwork() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(appState.network));
+        if (syncChannel) syncChannel.postMessage({ type: 'SYNC_STATE', ts: Date.now() });
+      } catch (e) {
+        console.warn('Storage save warning:', e);
+      }
+    }
+
+    function reloadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        appState.network = JSON.parse(raw);
+        ensureCurrentSession();
+        refreshAllUI();
+      } catch {}
+    }
+
+    if (syncChannel) {
+      syncChannel.onmessage = () => reloadFromStorage();
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORE_KEY) reloadFromStorage();
+    });
+
+    function getUser(username) {
+      return appState.network.users[(username || '').toLowerCase().replace(/^@/, '')] || null;
+    }
+
+    function getAvatarInner(user, sizeClass = 'text-xs') {
+      if (!user) return '?';
+      const initial = (user.displayName || user.username || '?')[0].toUpperCase();
+      if (user.avatarMediaId) {
+        const cached = blobUrlCache.get(user.avatarMediaId) || '';
+        return `<img data-media-id="${user.avatarMediaId}" src="${cached}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+      }
+      return `<span class="${sizeClass} font-extrabold">${initial}</span>`;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    // ==================== THEME & CUSTOM WALLPAPER ====================
+    function toggleDayNightMode() {
+      appState.dayMode = !appState.dayMode;
+      document.documentElement.classList.toggle('light-theme', appState.dayMode);
+      document.getElementById('theme-mode-label').textContent = appState.dayMode ? 'Day' : 'Night';
+      document.getElementById('settings-theme-text').textContent = appState.dayMode ? 'Day Mode' : 'Night Mode';
+      updateWallpaperDim(appState.wallpaperDim);
+    }
+
+    function openWallpaperModal() {
+      document.getElementById('wallpaper-dim-slider').value = appState.wallpaperDim;
+      document.getElementById('dim-val-label').textContent = appState.wallpaperDim + '%';
+      document.getElementById('wallpaper-modal').classList.remove('hidden');
+    }
+
+    function closeWallpaperModal() {
+      document.getElementById('wallpaper-modal').classList.add('hidden');
+    }
+
+    async function handleWallpaperUpload(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const mid = await saveMediaBlobToIDB(file);
+      appState.wallpaperMediaId = mid;
+      localStorage.setItem('gitgram_wallpaper_id', mid);
+      await applySavedWallpaper();
+      showToast('Custom wallpaper applied');
+    }
+
+    function updateWallpaperDim(val) {
+      appState.wallpaperDim = Number(val);
+      localStorage.setItem('gitgram_wallpaper_dim', val);
+      document.getElementById('dim-val-label').textContent = val + '%';
+      const dimEl = document.getElementById('app-wallpaper-dim');
+      const alpha = appState.wallpaperMediaId ? (appState.wallpaperDim / 100) : 0;
+      dimEl.style.background = appState.dayMode
+        ? `rgba(242, 242, 245, ${alpha})`
+        : `rgba(9, 9, 11, ${alpha})`;
+    }
+
+    async function applySavedWallpaper() {
+      const bgEl = document.getElementById('app-wallpaper-bg');
+      if (!appState.wallpaperMediaId) {
+        bgEl.style.backgroundImage = 'none';
+        bgEl.classList.add('opacity-0');
+        updateWallpaperDim(appState.wallpaperDim);
+        return;
+      }
+      const url = await getMediaBlobUrl(appState.wallpaperMediaId);
+      if (url) {
+        bgEl.style.backgroundImage = `url("${url}")`;
+        bgEl.classList.remove('opacity-0');
+        updateWallpaperDim(appState.wallpaperDim);
+      }
+    }
+
+    function clearCustomWallpaper() {
+      appState.wallpaperMediaId = '';
+      localStorage.removeItem('gitgram_wallpaper_id');
+      applySavedWallpaper();
+      showToast('Wallpaper reset to matte black');
+    }
+
+    // ==================== HEADER, ACCOUNT SWITCHER & ZERO-FAKE SEARCH ====================
+    function toggleHeaderMenu() {
+      document.getElementById('header-dropdown').classList.toggle('hidden');
+    }
+
+    function openAccountSwitcher() {
+      const box = document.getElementById('accounts-list-box');
+      const users = Object.values(appState.network.users);
+      box.innerHTML = users.map(u => {
+        const active = u.username === appState.me.username;
+        return `
+          <div onclick="switchToAccount('${u.username}')" class="tap-scale p-3 rounded-2xl matte-input flex items-center justify-between cursor-pointer ${active ? 'border-white/40 bg-white/10' : ''}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center font-extrabold text-sm shrink-0">
+                ${getAvatarInner(u, 'text-sm')}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1">
+                  <p class="text-[13.5px] font-extrabold truncate">${u.displayName}</p>
+                  ${u.verified ? verifiedTickSVG : ''}
+                </div>
+                <p class="text-[11.5px] font-bold text-zinc-400 truncate">@${u.username} • ${u.isPrivate ? '🔒 Private' : '🌐 Public'}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-extrabold ${active ? 'text-emerald-400' : 'text-zinc-400'}">${active ? 'Active' : 'Switch'}</span>
+          </div>
+        `;
+      }).join('');
+      hydrateMediaElements(box);
+      document.getElementById('account-switcher-modal').classList.remove('hidden');
+    }
+
+    function closeAccountSwitcher() {
+      document.getElementById('account-switcher-modal').classList.add('hidden');
+    }
+
+    function switchToAccount(username) {
+      if (!appState.network.users[username]) return;
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, username);
+      localStorage.setItem(ACTIVE_SESSION_KEY, username);
+      appState.me = appState.network.users[username];
+      closeAccountSwitcher();
+      closeChatRoom();
+      closeVisitedProfile();
+      refreshAllUI();
+      showToast(`Switched to @${username}`);
+    }
+
+    function createAndSwitchAccount() {
+      const nameInput = document.getElementById('new-acc-name');
+      const handleInput = document.getElementById('new-acc-handle');
+      const cleanHandle = handleInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const displayName = nameInput.value.trim() || cleanHandle;
+      if (!cleanHandle) {
+        showToast('Enter a valid @username');
+        return;
+      }
+      if (appState.network.users[cleanHandle]) {
+        switchToAccount(cleanHandle);
+        return;
+      }
+      appState.network.users[cleanHandle] = createDefaultUser(cleanHandle, displayName);
+      saveNetwork();
+      nameInput.value = '';
+      handleInput.value = '';
+      switchToAccount(cleanHandle);
+    }
+
+    function handleGlobalSearch(query) {
+      const q = query.trim().toLowerCase().replace(/^@/, '');
+      const pop = document.getElementById('search-results-popover');
+      const clearBtn = document.getElementById('clear-search-btn');
+      clearBtn.classList.toggle('hidden', !q);
+
+      if (!q) {
+        pop.classList.add('hidden');
+        return;
+      }
+
+      // Only real accounts & groups/owned channels—NEVER fake users
+      const matchedUsers = Object.values(appState.network.users).filter(u =>
+        u.username.includes(q) || u.displayName.toLowerCase().includes(q)
+      );
+
+      const matchedGroups = Object.values(appState.network.groups).filter(g =>
+        g.name.toLowerCase().includes(q)
+      );
+
+      // Anonymous channels are only searchable by their owner (Owner-Only POV)
+      const matchedOwnedChannels = Object.values(appState.network.channels).filter(c =>
+        c.owner === appState.me.username && c.name.toLowerCase().includes(q)
+      );
+
+      if (matchedUsers.length === 0 && matchedGroups.length === 0 && matchedOwnedChannels.length === 0) {
+        pop.innerHTML = `<p class="p-3 text-center text-[12px] font-bold text-zinc-400">No real account or group found for "${query}"</p>`;
+        pop.classList.remove('hidden');
+        return;
+      }
+
+      let html = '';
+      matchedUsers.forEach(u => {
+        html += `
+          <div onclick="visitUserProfile('${u.username}'); clearGlobalSearch();" class="p-2.5 rounded-xl hover:bg-white/10 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center font-extrabold text-xs shrink-0">${getAvatarInner(u)}</div>
+              <div class="min-w-0">
+                <p class="text-[13px] font-extrabold truncate flex items-center gap-1">${u.displayName} ${u.verified ? verifiedTickSVG : ''}</p>
+                <p class="text-[11px] font-bold text-zinc-400 truncate">@${u.username} • ${u.isPrivate ? 'Private' : 'Public'}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-extrabold text-zinc-400">Profile →</span>
+          </div>
+        `;
+      });
+
+      matchedGroups.forEach(g => {
+        html += `
+          <div onclick="openGroupRoom('${g.id}'); clearGlobalSearch();" class="p-2.5 rounded-xl hover:bg-white/10 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-zinc-800 flex items-center justify-center font-extrabold text-xs">👥</div>
+              <div>
+                <p class="text-[13px] font-extrabold">${g.name}</p>
+                <p class="text-[11px] font-bold text-zinc-400">Group • ${g.members.length} members</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-extrabold text-zinc-400">Open →</span>
+          </div>
+        `;
+      });
+
+      matchedOwnedChannels.forEach(c => {
+        html += `
+          <div onclick="openChannelRoom('${c.id}'); clearGlobalSearch();" class="p-2.5 rounded-xl hover:bg-white/10 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-zinc-800 flex items-center justify-center font-extrabold text-xs">📢</div>
+              <div>
+                <p class="text-[13px] font-extrabold">${c.name}</p>
+                <p class="text-[11px] font-bold text-zinc-400">Your Anonymous Channel</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-extrabold text-zinc-400">Manage →</span>
+          </div>
+        `;
+      });
+
+      pop.innerHTML = html;
+      hydrateMediaElements(pop);
+      pop.classList.remove('hidden');
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('search-results-popover').classList.add('hidden');
+    }
+
+    // ==================== MAIN NAVIGATION ====================
+    function switchMainTab(tab) {
+      appState.activeTab = tab;
+      ['chats', 'clips', 'settings', 'profile'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+
+      document.querySelectorAll('.mtab-btn').forEach(btn => {
+        const active = btn.dataset.mtab === tab;
+        btn.classList.toggle('bg-white/10', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+
+      const header = document.getElementById('main-header');
+      header.classList.toggle('hidden', tab === 'clips');
+
+      const titles = {
+        chats: 'Gitgram',
+        clips: 'Scroll',
+        settings: 'Settings',
+        profile: 'Gitgram'
+      };
+      document.getElementById('header-title').textContent = titles[tab] || 'Gitgram';
+      document.getElementById('header-search-container').classList.toggle('hidden', tab === 'settings' || tab === 'profile');
+
+      if (tab === 'clips') {
+        renderScrollFeed();
+      } else {
+        pauseAllScrollVideos();
+      }
+      if (tab === 'profile') renderMyProfileArea();
+    }
+
+    // ==================== SINGLE-PROFILE SEGMENTED STORIES (UNLIMITED NATIVE VIDEO DURATION) ====================
+    function renderStoriesStrip() {
+      const strip = document.getElementById('stories-strip');
+      const countLabel = document.getElementById('story-count-label');
+
+      const storyAuthors = [];
+      // Always show your own single profile avatar ring first
+      storyAuthors.push(appState.me);
+
+      // Show followed users who have active stories (respecting Private account rules)
+      appState.me.following.forEach(handle => {
+        const u = getUser(handle);
+        if (u && u.stories && u.stories.length > 0 && canViewUserContent(u)) {
+          storyAuthors.push(u);
+        }
+      });
+
+      const totalStories = storyAuthors.reduce((acc, u) => acc + (u.stories?.length || 0), 0);
+      countLabel.textContent = `${totalStories} active`;
+
+      strip.innerHTML = storyAuthors.map(u => {
+        const isMe = u.username === appState.me.username;
+        const hasStories = u.stories && u.stories.length > 0;
+        return `
+          <div class="flex flex-col items-center gap-1.5 shrink-0 w-16">
+            <div class="relative">
+              <div onclick="${hasStories ? `openStoryViewer('${u.username}', 0)` : (isMe ? 'openAddStoryModal()' : '')}" class="w-14 h-14 rounded-full ${hasStories ? 'story-ring-active' : 'p-0.5 bg-white/15'} cursor-pointer tap-scale">
+                <div class="w-full h-full rounded-full bg-zinc-900 overflow-hidden flex items-center justify-center font-extrabold text-sm">
+                  ${getAvatarInner(u, 'text-sm')}
+                </div>
+              </div>
+              ${isMe ? `
+                <button onclick="openAddStoryModal()" title="Add Story" class="tap-scale absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white text-black font-extrabold text-xs flex items-center justify-center border border-black">+</button>
+              ` : ''}
+            </div>
+            <span class="text-[11px] font-extrabold truncate w-full text-center">${isMe ? 'Your Story' : '@' + u.username}</span>
+          </div>
+        `;
+      }).join('');
+
+      hydrateMediaElements(strip);
+    }
+
+    function openAddStoryModal() {
+      appState.pendingStoryFile = null;
+      document.getElementById('story-caption-input').value = '';
+      document.getElementById('story-preview-box').innerHTML = `
+        <p class="text-2xl">⭕</p>
+        <p class="text-[13px] font-extrabold">Select Photo or Video Clip</p>
+      `;
+      document.getElementById('add-story-modal').classList.remove('hidden');
+    }
+
+    function closeAddStoryModal() {
+      document.getElementById('add-story-modal').classList.add('hidden');
+      appState.pendingStoryFile = null;
+    }
+
+    function handleStoryFileSelect(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      appState.pendingStoryFile = file;
+      const isVid = file.type.startsWith('video/');
+      const previewUrl = URL.createObjectURL(file);
+      document.getElementById('story-preview-box').innerHTML = isVid
+        ? `<video src="${previewUrl}" muted playsinline class="max-h-44 mx-auto rounded-xl object-contain"></video><p class="text-[11px] font-extrabold text-emerald-400 mt-1">Video selected • Full native duration enabled</p>`
+        : `<img src="${previewUrl}" class="max-h-44 mx-auto rounded-xl object-contain" /><p class="text-[11px] font-extrabold text-emerald-400 mt-1">Photo selected</p>`;
+    }
+
+    async function publishStory() {
+      if (!appState.pendingStoryFile) {
+        showToast('Select a photo or video first');
+        return;
+      }
+      const btn = document.getElementById('publish-story-btn');
+      btn.textContent = 'Adding...';
+      btn.disabled = true;
+      try {
+        const isVideo = appState.pendingStoryFile.type.startsWith('video/');
+        const mediaId = await saveMediaBlobToIDB(appState.pendingStoryFile);
+        appState.me.stories.push({
+          id: 'sty_' + Date.now(),
+          mediaId,
+          isVideo,
+          caption: document.getElementById('story-caption-input').value.trim(),
+          createdAt: Date.now()
+        });
+        saveNetwork();
+        closeAddStoryModal();
+        refreshAllUI();
+        showToast('Added directly to your profile story ring');
+      } finally {
+        btn.textContent = 'Add Story';
+        btn.disabled = false;
+      }
+    }
+
+    function handleMyAvatarTap() {
+      if (appState.me.stories && appState.me.stories.length > 0) {
+        openStoryViewer(appState.me.username, 0);
+      } else {
+        openAddStoryModal();
+      }
+    }
+
+    function openStoryViewer(username, idx = 0) {
+      const user = getUser(username);
+      if (!user || !user.stories || user.stories.length === 0) return;
+      if (!canViewUserContent(user)) {
+        showToast('This account is Private');
+        return;
+      }
+      appState.storyViewerUser = user;
+      appState.storyViewerIndex = Math.max(0, Math.min(idx, user.stories.length - 1));
+      document.getElementById('story-viewer-modal').classList.remove('hidden');
+      renderCurrentStorySlide();
+    }
+
+    function closeStoryViewer() {
+      clearTimeout(appState.storyImageTimer);
+      const vid = document.querySelector('#story-media-stage video');
+      if (vid) vid.pause();
+      document.getElementById('story-viewer-modal').classList.add('hidden');
+      appState.storyViewerUser = null;
+    }
+
+    function formatSecs(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    async function renderCurrentStorySlide() {
+      clearTimeout(appState.storyImageTimer);
+      const user = appState.storyViewerUser;
+      if (!user) return;
+      const stories = user.stories;
+      const idx = appState.storyViewerIndex;
+      const slide = stories[idx];
+      if (!slide) {
+        closeStoryViewer();
+        return;
+      }
+
+      // Segmented Progress Bars
+      const barsEl = document.getElementById('story-progress-bars');
+      barsEl.innerHTML = stories.map((_, i) => `
+        <div class="flex-1 h-1 rounded-full bg-white/25 overflow-hidden">
+          <div id="story-bar-fill-${i}" class="h-full bg-white transition-all duration-100" style="width:${i < idx ? '100%' : '0%'}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('story-author-avatar').innerHTML = getAvatarInner(user, 'text-xs');
+      hydrateMediaElements(document.getElementById('story-author-avatar'));
+      document.getElementById('story-author-name').textContent = `@${user.username}`;
+      const tickEl = document.getElementById('story-author-tick');
+      tickEl.innerHTML = user.verified ? verifiedTickSVG : '';
+      tickEl.classList.toggle('hidden', !user.verified);
+      document.getElementById('story-caption-text').textContent = slide.caption || '';
+
+      const stage = document.getElementById('story-media-stage');
+      const durLabel = document.getElementById('story-duration-label');
+      const url = await getMediaBlobUrl(slide.mediaId);
+      const fillBar = document.getElementById(`story-bar-fill-${idx}`);
+
+      if (slide.isVideo) {
+        durLabel.textContent = 'Loading video...';
+        stage.innerHTML = `<video src="${url}" playsinline webkit-playsinline autoplay class="w-full h-full object-contain"></video>`;
+        const vid = stage.querySelector('video');
+        vid.ontimeupdate = () => {
+          if (vid.duration && fillBar) {
+            const pct = Math.min(100, (vid.currentTime / vid.duration) * 100);
+            fillBar.style.width = pct + '%';
+            durLabel.textContent = `${formatSecs(vid.currentTime)} / ${formatSecs(vid.duration)}`;
+          }
+        };
+        vid.onended = () => nextStorySlide();
+        vid.play().catch(() => {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        });
+      } else {
+        durLabel.textContent = 'Photo Story';
+        stage.innerHTML = `<img src="${url}" class="w-full h-full object-contain" />`;
+        let elapsed = 0;
+        const total = 5000;
+        const step = () => {
+          elapsed += 100;
+          if (fillBar) fillBar.style.width = Math.min(100, (elapsed / total) * 100) + '%';
+          if (elapsed >= total) {
+            nextStorySlide();
+          } else {
+            appState.storyImageTimer = setTimeout(step, 100);
+          }
+        };
+        appState.storyImageTimer = setTimeout(step, 100);
+      }
+    }
+
+    function nextStorySlide() {
+      if (!appState.storyViewerUser) return;
+      if (appState.storyViewerIndex + 1 < appState.storyViewerUser.stories.length) {
+        appState.storyViewerIndex++;
+        renderCurrentStorySlide();
+      } else {
+        closeStoryViewer();
+      }
+    }
+
+    function prevStorySlide() {
+      if (!appState.storyViewerUser) return;
+      if (appState.storyViewerIndex > 0) {
+        appState.storyViewerIndex--;
+        renderCurrentStorySlide();
+      } else {
+        renderCurrentStorySlide();
+      }
+    }
+
+    function openVisitedFromStory() {
+      const target = appState.storyViewerUser?.username;
+      closeStoryViewer();
+      if (target) visitUserProfile(target);
+    }
+
+    // ==================== CHATS, GLOBAL CHAT, GROUPS & ANONYMOUS CHANNELS ====================
+    function setChatFilter(filter) {
+      appState.chatFilter = filter;
+      document.querySelectorAll('.cfilter-btn').forEach(btn => {
+        const active = btn.dataset.cfilter === filter;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-black', active);
+        btn.classList.toggle('matte-input', !active);
+        btn.classList.toggle('text-zinc-300', !active);
+      });
+      renderChatsList();
+    }
+
+    function getDirectChatId(u1, u2) {
+      return [u1, u2].sort().join('__');
+    }
+
+    function getOrCreateDirectChat(otherUsername) {
+      const cid = getDirectChatId(appState.me.username, otherUsername);
+      if (!appState.network.directChats[cid]) {
+        const other = getUser(otherUsername);
+        const needsRequest = other && other.isPrivate && !other.followers.includes(appState.me.username);
+        appState.network.directChats[cid] = {
+          id: cid,
+          participants: [appState.me.username, otherUsername],
+          status: needsRequest ? 'pending' : 'accepted',
+          requestedBy: needsRequest ? appState.me.username : null,
+          messages: []
+        };
+        saveNetwork();
+      }
+      return appState.network.directChats[cid];
+    }
+
+    function renderChatsList() {
+      const container = document.getElementById('chats-list-container');
+      const f = appState.chatFilter;
+
+      // Update Global Chat preview
+      const gMsgs = appState.network.globalMessages || [];
+      const lastG = gMsgs[gMsgs.length - 1];
+      document.getElementById('global-chat-preview').textContent = lastG
+        ? `@${lastG.sender}: ${lastG.text || '📷 Photo'}`
+        : 'Public room for all real Gitgram accounts';
+
+      // Count incoming requests (follow requests + 1v1 message requests + group invites)
+      const incomingFollowReqs = appState.me.followRequests || [];
+      const incomingMsgReqs = Object.values(appState.network.directChats).filter(c =>
+        c.participants.includes(appState.me.username) && c.status === 'pending' && c.requestedBy !== appState.me.username
+      );
+      const incomingGroupInvites = Object.values(appState.network.groups).filter(g =>
+        (g.invited || []).includes(appState.me.username)
+      );
+      const totalReqs = incomingFollowReqs.length + incomingMsgReqs.length + incomingGroupInvites.length;
+
+      const badge = document.getElementById('requests-badge');
+      badge.textContent = totalReqs;
+      badge.classList.toggle('hidden', totalReqs === 0);
+
+      if (f === 'requests') {
+        if (totalReqs === 0) {
+          container.innerHTML = `<div class="matte-card rounded-2xl p-6 text-center text-[12.5px] font-bold text-zinc-400">No pending follow, message, or group requests.</div>`;
+          return;
+        }
+        let html = '';
+        incomingFollowReqs.forEach(fromHandle => {
+          const u = getUser(fromHandle);
+          if (!u) return;
+          html += `
+            <div class="matte-card rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div onclick="visitUserProfile('${u.username}')" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+                <div class="w-10 h-10 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center font-extrabold text-xs shrink-0">${getAvatarInner(u)}</div>
+                <div class="min-w-0">
+                  <p class="text-[13px] font-extrabold truncate">@${u.username}</p>
+                  <p class="text-[11px] font-bold text-zinc-400">Wants to follow your Private account</p>
+                </div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="respondFollowRequest('${u.username}', true)" class="tap-scale px-3 py-1.5 rounded-xl bg-white text-black text-[11px] font-extrabold">Accept</button>
+                <button onclick="respondFollowRequest('${u.username}', false)" class="tap-scale px-2.5 py-1.5 rounded-xl matte-input text-[11px] font-extrabold">Decline</button>
+              </div>
+            </div>
+          `;
+        });
+        incomingMsgReqs.forEach(chat => {
+          const senderHandle = chat.requestedBy;
+          const u = getUser(senderHandle);
+          if (!u) return;
+          html += `
+            <div class="matte-card rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div onclick="openDirectRoom('${u.username}')" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+                <div class="w-10 h-10 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center font-extrabold text-xs shrink-0">${getAvatarInner(u)}</div>
+                <div class="min-w-0">
+                  <p class="text-[13px] font-extrabold truncate">@${u.username}</p>
+                  <p class="text-[11px] font-bold text-amber-300">1v1 Message Request</p>
+                </div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="respondDirectRequest('${chat.id}', true)" class="tap-scale px-3 py-1.5 rounded-xl bg-white text-black text-[11px] font-extrabold">Accept</button>
+                <button onclick="respondDirectRequest('${chat.id}', false)" class="tap-scale px-2.5 py-1.5 rounded-xl matte-input text-[11px] font-extrabold">Decline</button>
+              </div>
+            </div>
+          `;
+        });
+        incomingGroupInvites.forEach(g => {
+          html += `
+            <div class="matte-card rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[13px] font-extrabold truncate">👥 ${g.name}</p>
+                <p class="text-[11px] font-bold text-zinc-400">Group invite from @${g.owner}</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="respondGroupInvite('${g.id}', true)" class="tap-scale px-3 py-1.5 rounded-xl bg-white text-black text-[11px] font-extrabold">Accept</button>
+                <button onclick="respondGroupInvite('${g.id}', false)" class="tap-scale px-2.5 py-1.5 rounded-xl matte-input text-[11px] font-extrabold">Decline</button>
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+        hydrateMediaElements(container);
+        return;
+      }
+
+      const rows = [];
+
+      if (f === 'all' || f === 'direct') {
+        Object.values(appState.network.directChats).forEach(chat => {
+          if (!chat.participants.includes(appState.me.username)) return;
+          const otherHandle = chat.participants.find(p => p !== appState.me.username);
+          const other = getUser(otherHandle);
+          if (!other) return;
+          const last = chat.messages[chat.messages.length - 1];
+          rows.push({
+            sortTs: last ? last.ts : 0,
+            html: `
+              <div onclick="openDirectRoom('${other.username}')" class="tap-scale matte-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-full bg-zinc-800 border border-white/10 overflow-hidden flex items-center justify-center font-extrabold text-sm shrink-0">
+                    ${getAvatarInner(other, 'text-sm')}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <p class="text-[14px] font-extrabold truncate">${other.displayName}</p>
+                      ${other.verified ? verifiedTickSVG : ''}
+                      ${chat.status === 'pending' ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9.5px] font-extrabold">Request</span>' : ''}
+                    </div>
+                    <p class="text-[12px] font-semibold text-zinc-400 truncate">${last ? (last.text || '📷 Photo') : 'Tap to message @' + other.username}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold text-zinc-500 shrink-0">1v1</span>
+              </div>
+            `
+          });
+        });
+      }
+
+      if (f === 'all' || f === 'group') {
+        Object.values(appState.network.groups).forEach(g => {
+          const isMember = g.members.includes(appState.me.username);
+          const isInvited = (g.invited || []).includes(appState.me.username);
+          if (!isMember && !isInvited) return;
+          const last = g.messages[g.messages.length - 1];
+          rows.push({
+            sortTs: last ? last.ts : g.createdAt,
+            html: `
+              <div onclick="openGroupRoom('${g.id}')" class="tap-scale matte-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-zinc-800 border border-white/10 overflow-hidden flex items-center justify-center font-extrabold text-base shrink-0">
+                    ${g.avatarMediaId ? `<img data-media-id="${g.avatarMediaId}" src="${blobUrlCache.get(g.avatarMediaId) || ''}" class="w-full h-full object-cover" />` : '👥'}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <p class="text-[14px] font-extrabold truncate">${g.name}</p>
+                      <span class="text-[10.5px] font-bold text-zinc-400">(${g.members.length} members)</span>
+                    </div>
+                    <p class="text-[12px] font-semibold text-zinc-400 truncate">${isInvited ? '📩 Group invite pending acceptance' : (last ? `@${last.sender}: ${last.text || '📷 Photo'}` : (g.members.length < 2 ? 'Waiting for an invited member to accept...' : 'Group active'))}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold text-zinc-500 shrink-0">Group</span>
+              </div>
+            `
+          });
+        });
+      }
+
+      if (f === 'all' || f === 'channel') {
+        Object.values(appState.network.channels).forEach(c => {
+          const isOwner = c.owner === appState.me.username;
+          const isSub = (c.subscribers || []).includes(appState.me.username);
+          if (!isOwner && !isSub) return;
+          const last = c.posts[c.posts.length - 1];
+          rows.push({
+            sortTs: last ? last.ts : c.createdAt,
+            html: `
+              <div onclick="openChannelRoom('${c.id}')" class="tap-scale matte-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-zinc-800 border border-white/10 overflow-hidden flex items-center justify-center font-extrabold text-base shrink-0">
+                    ${c.avatarMediaId ? `<img data-media-id="${c.avatarMediaId}" src="${blobUrlCache.get(c.avatarMediaId) || ''}" class="w-full h-full object-cover" />` : '📢'}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <p class="text-[14px] font-extrabold truncate">${c.name}</p>
+                      <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9.5px] font-extrabold text-zinc-300">${isOwner ? 'Owner' : 'Anonymous'}</span>
+                    </div>
+                    <p class="text-[12px] font-semibold text-zinc-400 truncate">${last ? (last.text || '📷 Broadcast Photo') : 'Anonymous broadcast channel'}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold text-zinc-500 shrink-0">Channel</span>
+              </div>
+            `
+          });
+        });
+      }
+
+      if (rows.length === 0) {
+        container.innerHTML = `
+          <div class="matte-card rounded-2xl p-6 text-center space-y-2">
+            <p class="text-[14px] font-extrabold">No chats yet</p>
+            <p class="text-[12px] font-semibold text-zinc-400">Tap Global Chat above, search a real @username, or tap + to create a Group or Anonymous Channel.</p>
+          </div>
+        `;
+        return;
+      }
+
+      rows.sort((a, b) => b.sortTs - a.sortTs);
+      container.innerHTML = rows.map(r => r.html).join('');
+      hydrateMediaElements(container);
+    }
+
+    // ==================== ACTIVE ROOM VIEW (GLOBAL, 1V1, GROUP, CHANNEL) ====================
+    function openGlobalChatRoom() {
+      appState.activeChatId = 'global';
+      appState.activeChatType = 'global';
+      document.getElementById('chat-room-modal').classList.remove('hidden');
+      renderRoomMessages();
+    }
+
+    function openDirectRoom(otherUsername) {
+      if (otherUsername === appState.me.username) {
+        switchMainTab('profile');
+        return;
+      }
+      const chat = getOrCreateDirectChat(otherUsername);
+      appState.activeChatId = chat.id;
+      appState.activeChatType = 'direct';
+      document.getElementById('chat-room-modal').classList.remove('hidden');
+      renderRoomMessages();
+    }
+
+    function openGroupRoom(groupId) {
+      appState.activeChatId = groupId;
+      appState.activeChatType = 'group';
+      document.getElementById('chat-room-modal').classList.remove('hidden');
+      renderRoomMessages();
+    }
+
+    function openChannelRoom(channelId) {
+      appState.activeChatId = channelId;
+      appState.activeChatType = 'channel';
+      document.getElementById('chat-room-modal').classList.remove('hidden');
+      renderRoomMessages();
+    }
+
+    function closeChatRoom() {
+      document.getElementById('chat-room-modal').classList.add('hidden');
+      appState.activeChatId = null;
+      appState.activeChatType = null;
+      renderChatsList();
+    }
+
+    function handleRoomHeaderClick() {
+      if (appState.activeChatType === 'direct') {
+        const chat = appState.network.directChats[appState.activeChatId];
+        const other = chat?.participants.find(p => p !== appState.me.username);
+        if (other) visitUserProfile(other);
+      } else if (appState.activeChatType === 'group' || appState.activeChatType === 'channel') {
+        openEntityInfoModal();
+      }
+    }
+
+    function renderRoomMessages() {
+      const type = appState.activeChatType;
+      const id = appState.activeChatId;
+      if (!type || !id) return;
+
+      const avatarEl = document.getElementById('room-avatar');
+      const titleEl = document.getElementById('room-title');
+      const subEl = document.getElementById('room-subtitle');
+      const tickEl = document.getElementById('room-tick');
+      const actionsEl = document.getElementById('room-header-actions');
+      const reqBanner = document.getElementById('room-request-banner');
+      const listEl = document.getElementById('room-messages-list');
+      const formEl = document.getElementById('room-send-form');
+      const gateNotice = document.getElementById('room-gate-notice');
+
+      tickEl.classList.add('hidden');
+      reqBanner.classList.add('hidden');
+      gateNotice.classList.add('hidden');
+      formEl.classList.remove('hidden');
+      actionsEl.innerHTML = '';
+
+      if (type === 'global') {
+        avatarEl.innerHTML = '🌐';
+        titleEl.textContent = 'Global Chat';
+        subEl.textContent = `${Object.keys(appState.network.users).length} real accounts on Gitgram • Tap any user to visit profile`;
+        const msgs = appState.network.globalMessages || [];
+        listEl.innerHTML = msgs.length === 0
+          ? `<p class="text-center text-[12px] font-bold text-zinc-500 pt-10">Say hello to everyone in Global Chat!</p>`
+          : msgs.map(m => renderChatBubble(m, true)).join('');
+      } else if (type === 'direct') {
+        const chat = appState.network.directChats[id];
+        if (!chat) return;
+        const otherHandle = chat.participants.find(p => p !== appState.me.username);
+        const other = getUser(otherHandle);
+        avatarEl.innerHTML = getAvatarInner(other, 'text-sm');
+        titleEl.textContent = other.displayName;
+        subEl.textContent = `@${other.username} • ${other.isPrivate ? 'Private Account' : 'Public Account'}`;
+        if (other.verified) {
+          tickEl.innerHTML = verifiedTickSVG;
+          tickEl.classList.remove('hidden');
+        }
+        actionsEl.innerHTML = `<button onclick="visitUserProfile('${other.username}')" class="tap-scale px-3 py-1.5 rounded-full matte-input text-[11px] font-extrabold">Profile</button>`;
+
+        if (chat.status === 'pending') {
+          if (chat.requestedBy !== appState.me.username) {
+            reqBanner.classList.remove('hidden');
+            reqBanner.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[12px] font-bold">@${other.username} sent a Message Request</p>
+                <div class="flex gap-1.5">
+                  <button onclick="respondDirectRequest('${chat.id}', true)" class="px-3 py-1 rounded-xl bg-white text-black text-[11px] font-extrabold">Accept</button>
+                  <button onclick="respondDirectRequest('${chat.id}', false)" class="px-3 py-1 rounded-xl matte-input text-[11px] font-extrabold">Decline</button>
+                </div>
+              </div>
+            `;
+            formEl.classList.add('hidden');
+          } else {
+            gateNotice.classList.remove('hidden');
+            gateNotice.textContent = `Message request sent to Private account @${other.username}. You can send a message while waiting for acceptance.`;
+          }
+        }
+
+        listEl.innerHTML = chat.messages.length === 0
+          ? `<p class="text-center text-[12px] font-bold text-zinc-500 pt-10">Start your 1v1 conversation with @${other.username}</p>`
+          : chat.messages.map(m => renderChatBubble(m, false)).join('');
+      } else if (type === 'group') {
+        const g = appState.network.groups[id];
+        if (!g) return;
+        avatarEl.innerHTML = g.avatarMediaId
+          ? `<img data-media-id="${g.avatarMediaId}" src="${blobUrlCache.get(g.avatarMediaId) || ''}" class="w-full h-full object-cover" />`
+          : '👥';
+        titleEl.textContent = g.name;
+        subEl.textContent = `${g.members.length} members • Tap for QR, Link & Members`;
+        actionsEl.innerHTML = `<button onclick="openEntityInfoModal()" class="tap-scale px-3 py-1.5 rounded-full matte-input text-[11px] font-extrabold">Info / QR</button>`;
+
+        const isInvited = (g.invited || []).includes(appState.me.username);
+        if (isInvited) {
+          reqBanner.classList.remove('hidden');
+          reqBanner.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[12px] font-bold">You were invited to join ${g.name}</p>
+              <div class="flex gap-1.5">
+                <button onclick="respondGroupInvite('${g.id}', true)" class="px-3 py-1 rounded-xl bg-white text-black text-[11px] font-extrabold">Accept</button>
+                <button onclick="respondGroupInvite('${g.id}', false)" class="px-3 py-1 rounded-xl matte-input text-[11px] font-extrabold">Decline</button>
+              </div>
+            </div>
+          `;
+          formEl.classList.add('hidden');
+        } else if (g.members.length < 2) {
+          // Invite-Acceptance Messaging Gate
+          formEl.classList.add('hidden');
+          gateNotice.classList.remove('hidden');
+          gateNotice.textContent = 'Group messaging is locked until at least one invited person accepts their group request.';
+        }
+
+        listEl.innerHTML = g.messages.length === 0
+          ? `<p class="text-center text-[12px] font-bold text-zinc-500 pt-10">Group created. Invite members via @username, Link, or QR Code.</p>`
+          : g.messages.map(m => renderChatBubble(m, true)).join('');
+      } else if (type === 'channel') {
+        const c = appState.network.channels[id];
+        if (!c) return;
+        const isOwner = c.owner === appState.me.username;
+        avatarEl.innerHTML = c.avatarMediaId
+          ? `<img data-media-id="${c.avatarMediaId}" src="${blobUrlCache.get(c.avatarMediaId) || ''}" class="w-full h-full object-cover" />`
+          : '📢';
+        titleEl.textContent = c.name;
+        subEl.textContent = isOwner
+          ? `Owner POV • ${c.subscribers.length} subscribers (hidden from members)`
+          : 'Anonymous Channel • Owner & subscribers hidden';
+        actionsEl.innerHTML = `<button onclick="openEntityInfoModal()" class="tap-scale px-3 py-1.5 rounded-full matte-input text-[11px] font-extrabold">QR / Link</button>`;
+
+        if (!isOwner) {
+          formEl.classList.add('hidden');
+          gateNotice.classList.remove('hidden');
+          gateNotice.textContent = 'Only the hidden channel owner can broadcast posts. Tap any emoji below a post to react.';
+        }
+
+        const emojis = ['❤️', '🔥', '👏', '😮', '😂', '💯'];
+        listEl.innerHTML = c.posts.length === 0
+          ? `<p class="text-center text-[12px] font-bold text-zinc-500 pt-10">No channel broadcasts yet.</p>`
+          : c.posts.map(p => {
+              const rx = p.reactions || {};
+              return `
+                <div class="matte-card rounded-2xl p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between text-[11px] font-extrabold text-zinc-400">
+                    <span>📢 ${c.name}</span>
+                    <span>${new Date(p.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  </div>
+                  ${p.mediaId ? `<img data-media-id="${p.mediaId}" src="${blobUrlCache.get(p.mediaId) || ''}" class="w-full max-h-72 object-cover rounded-xl" />` : ''}
+                  ${p.text ? `<p class="text-[13.5px] font-bold leading-snug">${p.text}</p>` : ''}
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${emojis.map(em => {
+                      const usersReacted = rx[em] || [];
+                      const mine = usersReacted.includes(appState.me.username);
+                      return `
+                        <button onclick="toggleChannelPostReaction('${c.id}', '${p.id}', '${em}')" class="tap-scale px-2.5 py-1 rounded-full text-[11.5px] font-extrabold flex items-center gap-1 ${mine ? 'bg-white text-black' : 'matte-input text-zinc-300'}">
+                          <span>${em}</span>
+                          ${usersReacted.length > 0 ? `<span>${usersReacted.length}</span>` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('');
+      }
+
+      hydrateMediaElements(listEl);
+      hydrateMediaElements(avatarEl);
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function renderChatBubble(m, showSender) {
+      const isMe = m.sender === appState.me.username;
+      const senderUser = getUser(m.sender);
+      return `
+        <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+          ${showSender && !isMe ? `
+            <button onclick="visitUserProfile('${m.sender}')" class="text-[11px] font-extrabold text-zinc-400 mb-1 ml-1 flex items-center gap-1 hover:underline">
+              <span>@${m.sender}</span>
+              ${senderUser?.verified ? verifiedTickSVG : ''}
+            </button>
+          ` : ''}
+          <div class="max-w-[80%] rounded-2xl px-3.5 py-2.5 ${isMe ? 'bg-white text-black' : 'matte-card text-white'} space-y-1.5">
+            ${m.mediaId ? `<img data-media-id="${m.mediaId}" src="${blobUrlCache.get(m.mediaId) || ''}" class="max-h-60 rounded-xl object-cover" />` : ''}
+            ${m.sharedClipId ? `
+              <div onclick="openSharedClipFromChat('${m.sharedClipId}')" class="p-2 rounded-xl ${isMe ? 'bg-black/10' : 'bg-white/10'} cursor-pointer">
+                <p class="text-[11px] font-extrabold">🎬 Shared Post / Clip</p>
+                <p class="text-[11.5px] font-bold truncate">${m.text || 'Tap to view in Scroll'}</p>
+              </div>
+            ` : (m.text ? `<p class="text-[13px] font-bold leading-snug break-words">${m.text}</p>` : '')}
+            <p class="text-[9.5px] font-extrabold ${isMe ? 'text-zinc-600 text-right' : 'text-zinc-400'}">
+              ${new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${isMe ? '✓✓' : ''}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function sendRoomMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('room-text-input');
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessageToActiveRoom({ text });
+      input.value = '';
+    }
+
+    async function sendRoomPhoto(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const mediaId = await saveMediaBlobToIDB(file);
+      appendMessageToActiveRoom({ mediaId });
+      input.value = '';
+    }
+
+    function appendMessageToActiveRoom({ text = '', mediaId = '', sharedClipId = '' }) {
+      const type = appState.activeChatType;
+      const id = appState.activeChatId;
+      const msg = {
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        sender: appState.me.username,
+        text,
+        mediaId,
+        sharedClipId,
+        ts: Date.now()
+      };
+
+      if (type === 'global') {
+        appState.network.globalMessages.push(msg);
+      } else if (type === 'direct') {
+        const chat = appState.network.directChats[id];
+        if (!chat) return;
+        chat.messages.push(msg);
+      } else if (type === 'group') {
+        const g = appState.network.groups[id];
+        if (!g || g.members.length < 2) return;
+        g.messages.push(msg);
+      } else if (type === 'channel') {
+        const c = appState.network.channels[id];
+        if (!c || c.owner !== appState.me.username) return;
+        c.posts.push({
+          id: 'cpost_' + Date.now(),
+          text,
+          mediaId,
+          reactions: {},
+          ts: Date.now()
+        });
+      }
+
+      saveNetwork();
+      renderRoomMessages();
+    }
+
+    function toggleChannelPostReaction(channelId, postId, emoji) {
+      const c = appState.network.channels[channelId];
+      const post = c?.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.reactions = post.reactions || {};
+      post.reactions[emoji] = post.reactions[emoji] || [];
+      const idx = post.reactions[emoji].indexOf(appState.me.username);
+      if (idx === -1) post.reactions[emoji].push(appState.me.username);
+      else post.reactions[emoji].splice(idx, 1);
+      saveNetwork();
+      renderRoomMessages();
+    }
+
+    function respondDirectRequest(chatId, accept) {
+      const chat = appState.network.directChats[chatId];
+      if (!chat) return;
+      if (accept) {
+        chat.status = 'accepted';
+        showToast('Message request accepted');
+      } else {
+        delete appState.network.directChats[chatId];
+        if (appState.activeChatId === chatId) closeChatRoom();
+        showToast('Message request declined');
+      }
+      saveNetwork();
+      renderChatsList();
+      if (appState.activeChatId === chatId) renderRoomMessages();
+    }
+
+    // ==================== GROUPS & ANONYMOUS CHANNELS CREATION, QR CODE & INVITE LINKS ====================
+    function openNewChatHub() {
+      document.getElementById('new-chat-hub-modal').classList.remove('hidden');
+    }
+    function closeNewChatHub() {
+      document.getElementById('new-chat-hub-modal').classList.add('hidden');
+    }
+    function openGroupCreateModal() {
+      appState.pendingGroupAvatarFile = null;
+      document.getElementById('new-group-name').value = '';
+      document.getElementById('new-group-members').value = '';
+      document.getElementById('new-group-avatar-preview').innerHTML = '📷';
+      document.getElementById('create-group-modal').classList.remove('hidden');
+    }
+    function closeGroupCreateModal() {
+      document.getElementById('create-group-modal').classList.add('hidden');
+    }
+    function openChannelCreateModal() {
+      appState.pendingChannelAvatarFile = null;
+      document.getElementById('new-channel-name').value = '';
+      document.getElementById('new-channel-desc').value = '';
+      document.getElementById('new-channel-avatar-preview').innerHTML = '📢';
+      document.getElementById('create-channel-modal').classList.remove('hidden');
+    }
+    function closeChannelCreateModal() {
+      document.getElementById('create-channel-modal').classList.add('hidden');
+    }
+    function openJoinByLinkModal() {
+      document.getElementById('join-invite-code-input').value = '';
+      document.getElementById('join-link-modal').classList.remove('hidden');
+    }
+    function closeJoinByLinkModal() {
+      document.getElementById('join-link-modal').classList.add('hidden');
+    }
+
+    function previewEntityImage(input, previewId, kind) {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (kind === 'group') appState.pendingGroupAvatarFile = file;
+      else appState.pendingChannelAvatarFile = file;
+      const url = URL.createObjectURL(file);
+      document.getElementById(previewId).innerHTML = `<img src="${url}" class="w-full h-full object-cover" />`;
+    }
+
+    async function createNewGroup() {
+      const name = document.getElementById('new-group-name').value.trim();
+      if (!name) {
+        showToast('Enter a group name');
+        return;
+      }
+      const rawMembers = document.getElementById('new-group-members').value.split(',')
+        .map(s => s.trim().toLowerCase().replace(/^@/, ''))
+        .filter(h => h && h !== appState.me.username && appState.network.users[h]);
+
+      const avatarMediaId = appState.pendingGroupAvatarFile
+        ? await saveMediaBlobToIDB(appState.pendingGroupAvatarFile)
+        : '';
+
+      const gid = 'grp_' + Date.now();
+      appState.network.groups[gid] = {
+        id: gid,
+        name,
+        owner: appState.me.username,
+        avatarMediaId,
+        members: [appState.me.username],
+        invited: [...new Set(rawMembers)],
+        inviteCode: `gitgram.app/join/${gid}`,
+        messages: [],
+        createdAt: Date.now()
+      };
+      saveNetwork();
+      closeGroupCreateModal();
+      renderChatsList();
+      openGroupRoom(gid);
+      showToast(rawMembers.length > 0 ? 'Group created & invites sent' : 'Group created! Invite members to unlock chat');
+    }
+
+    async function createNewChannel() {
+      const name = document.getElementById('new-channel-name').value.trim();
+      if (!name) {
+        showToast('Enter a channel name');
+        return;
+      }
+      const avatarMediaId = appState.pendingChannelAvatarFile
+        ? await saveMediaBlobToIDB(appState.pendingChannelAvatarFile)
+        : '';
+
+      const cid = 'chn_' + Date.now();
+      appState.network.channels[cid] = {
+        id: cid,
+        name,
+        description: document.getElementById('new-channel-desc').value.trim(),
+        owner: appState.me.username,
+        avatarMediaId,
+        subscribers: [],
+        inviteCode: `gitgram.app/join/${cid}`,
+        posts: [],
+        createdAt: Date.now()
+      };
+      saveNetwork();
+      closeChannelCreateModal();
+      renderChatsList();
+      openChannelRoom(cid);
+      showToast('Anonymous channel created');
+    }
+
+    function respondGroupInvite(groupId, accept) {
+      const g = appState.network.groups[groupId];
+      if (!g) return;
+      g.invited = (g.invited || []).filter(h => h !== appState.me.username);
+      if (accept) {
+        if (!g.members.includes(appState.me.username)) g.members.push(appState.me.username);
+        showToast(`Joined ${g.name}! Group chat unlocked`);
+      } else {
+        showToast('Declined group invite');
+      }
+      saveNetwork();
+      renderChatsList();
+      if (appState.activeChatId === groupId) renderRoomMessages();
+    }
+
+    function joinEntityByLink() {
+      const val = document.getElementById('join-invite-code-input').value.trim();
+      const codeMatch = val.match(/(grp_[a-z0-9_]+|chn_[a-z0-9_]+)/i);
+      const id = codeMatch ? codeMatch[1] : val;
+      if (appState.network.groups[id]) {
+        const g = appState.network.groups[id];
+        if (!g.members.includes(appState.me.username)) g.members.push(appState.me.username);
+        g.invited = (g.invited || []).filter(h => h !== appState.me.username);
+        saveNetwork();
+        closeJoinByLinkModal();
+        renderChatsList();
+        openGroupRoom(id);
+        showToast(`Joined group ${g.name}`);
+      } else if (appState.network.channels[id]) {
+        const c = appState.network.channels[id];
+        if (c.owner !== appState.me.username && !c.subscribers.includes(appState.me.username)) {
+          c.subscribers.push(appState.me.username);
+        }
+        saveNetwork();
+        closeJoinByLinkModal();
+        renderChatsList();
+        openChannelRoom(id);
+        showToast(`Subscribed to ${c.name}`);
+      } else {
+        showToast('Invalid group or channel invite link');
+      }
+    }
+
+    function generateDeterministicQRSVG(seedText) {
+      const size = 21;
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+        hash |= 0;
+      }
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+          let filled = false;
+          if (isFinder) {
+            const lr = r < 7 ? r : r - (size - 7);
+            const lc = c < 7 ? c : c - (size - 7);
+            filled = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else {
+            const v = Math.abs(Math.sin(hash + r * 31 + c * 17));
+            filled = v > 0.48;
+          }
+          if (filled) {
+            rects += `<rect x="${c * 6 + 6}" y="${r * 6 + 6}" width="5.2" height="5.2" rx="1" fill="#09090b" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 138 138" class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl">${rects}</svg>`;
+    }
+
+    function openEntityInfoModal() {
+      const type = appState.activeChatType;
+      const id = appState.activeChatId;
+      const box = document.getElementById('entity-info-content');
+
+      if (type === 'group') {
+        const g = appState.network.groups[id];
+        if (!g) return;
+        const isOwner = g.owner === appState.me.username;
+        box.innerHTML = `
+          <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-[17px] brand-display">${g.name}</h3>
+            <button onclick="closeEntityInfoModal()" class="text-xs font-extrabold text-zinc-400">Close</button>
+          </div>
+          <p class="text-[12px] font-bold text-zinc-400">${g.members.length} Active Members • ${(g.invited || []).length} Pending Invites</p>
+
+          ${isOwner ? `
+            <div>
+              <button onclick="document.getElementById('update-entity-img').click()" class="tap-scale w-full py-2 rounded-xl matte-input text-[12px] font-extrabold">Change Group Image</button>
+              <input id="update-entity-img" type="file" accept="image/*" class="hidden" onchange="updateEntityAvatar(this, 'group', '${g.id}')" />
+            </div>
+          ` : ''}
+
+          <div class="matte-input rounded-2xl p-3 text-center space-y-2">
+            ${generateDeterministicQRSVG(g.inviteCode)}
+            <p class="text-[11px] font-mono text-zinc-300 break-all">${g.inviteCode}</p>
+            <button onclick="copyTextValue('${g.inviteCode}', 'Group invite link copied')" class="tap-scale px-4 py-1.5 rounded-full bg-white text-black text-[11.5px] font-extrabold">Copy Invite Link</button>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[11.5px] font-extrabold text-zinc-400">Add Person by @username</p>
+            <div class="flex gap-2">
+              <input id="group-add-handle" type="text" placeholder="@username" class="flex-1 matte-input rounded-xl px-3 py-2 text-[12.5px] font-bold focus:outline-none" />
+              <button onclick="inviteMemberToGroup('${g.id}')" class="tap-scale px-4 py-2 rounded-xl bg-white text-black text-[12px] font-extrabold">Invite</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[11.5px] font-extrabold text-zinc-400">Members (${g.members.length})</p>
+            ${g.members.map(h => `
+              <div onclick="closeEntityInfoModal(); visitUserProfile('${h}');" class="p-2 rounded-xl matte-input flex items-center justify-between cursor-pointer">
+                <span class="text-[12.5px] font-extrabold">@${h}</span>
+                <span class="text-[10.5px] font-bold text-zinc-400">${h === g.owner ? 'Owner' : 'Member'}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (type === 'channel') {
+        const c = appState.network.channels[id];
+        if (!c) return;
+        const isOwner = c.owner === appState.me.username;
+        box.innerHTML = `
+          <div class="w-10 h-1 rounded-full bg-white/20 mx-auto"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-[17px] brand-display">${c.name}</h3>
+            <button onclick="closeEntityInfoModal()" class="text-xs font-extrabold text-zinc-400">Close</button>
+          </div>
+          <p class="text-[12px] font-semibold text-zinc-400">${c.description || 'Anonymous broadcast channel. Owner & follower list hidden.'}</p>
+
+          ${isOwner ? `
+            <div class="matte-input rounded-2xl p-3 space-y-2">
+              <p class="text-[11.5px] font-extrabold text-emerald-300">Owner-Only POV • ${c.subscribers.length} Subscribers</p>
+              <button onclick="document.getElementById('update-entity-img').click()" class="tap-scale w-full py-2 rounded-xl matte-card text-[12px] font-extrabold">Change Channel Image</button>
+              <input id="update-entity-img" type="file" accept="image/*" class="hidden" onchange="updateEntityAvatar(this, 'channel', '${c.id}')" />
+            </div>
+          ` : ''}
+
+          <div class="matte-input rounded-2xl p-3 text-center space-y-2">
+            ${generateDeterministicQRSVG(c.inviteCode)}
+            <p class="text-[11px] font-mono text-zinc-300 break-all">${c.inviteCode}</p>
+            <button onclick="copyTextValue('${c.inviteCode}', 'Channel invite link copied')" class="tap-scale px-4 py-1.5 rounded-full bg-white text-black text-[11.5px] font-extrabold">Copy Channel Link</button>
+          </div>
+        `;
+      }
+      document.getElementById('entity-info-modal').classList.remove('hidden');
+    }
+
+    function closeEntityInfoModal() {
+      document.getElementById('entity-info-modal').classList.add('hidden');
+    }
+
+    async function updateEntityAvatar(input, kind, entityId) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const mid = await saveMediaBlobToIDB(file);
+      if (kind === 'group' && appState.network.groups[entityId]) {
+        appState.network.groups[entityId].avatarMediaId = mid;
+      } else if (kind === 'channel' && appState.network.channels[entityId]) {
+        appState.network.channels[entityId].avatarMediaId = mid;
+      }
+      saveNetwork();
+      renderRoomMessages();
+      renderChatsList();
+      showToast('Updated image');
+    }
+
+    function inviteMemberToGroup(groupId) {
+      const g = appState.network.groups[groupId];
+      const inp = document.getElementById('group-add-handle');
+      const handle = inp.value.trim().toLowerCase().replace(/^@/, '');
+      if (!g || !handle || !appState.network.users[handle]) {
+        showToast('Enter an existing real @username');
+        return;
+      }
+      if (g.members.includes(handle) || (g.invited || []).includes(handle)) {
+        showToast('User already in group or invited');
+        return;
+      }
+      g.invited = g.invited || [];
+      g.invited.push(handle);
+      saveNetwork();
+      inp.value = '';
+      openEntityInfoModal();
+      showToast(`Sent group request to @${handle}`);
+    }
+
+    // ==================== UNIFIED FULL-SCREEN SCROLL STREAM (CLIPS + IMAGE POSTS) ====================
+    let _scrollVideoObserver = null;
+
+    function canViewUserContent(user) {
+      if (!user) return false;
+      if (user.username === appState.me.username) return true;
+      if (!user.isPrivate) return true;
+      return user.followers.includes(appState.me.username);
+    }
+
+    function getAllVisibleMediaItems() {
+      const list = [];
+      Object.values(appState.network.users).forEach(u => {
+        if (!canViewUserContent(u)) return;
+        (u.clips || []).forEach(c => list.push({ ...c, ownerUsername: u.username }));
+        (u.posts || []).forEach(p => list.push({ ...p, ownerUsername: u.username }));
+      });
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return list;
+    }
+
+    function findMediaItemById(itemId) {
+      for (const u of Object.values(appState.network.users)) {
+        const foundClip = u.clips.find(c => c.id === itemId);
+        if (foundClip) return { item: foundClip, owner: u };
+        const foundPost = u.posts.find(p => p.id === itemId);
+        if (foundPost) return { item: foundPost, owner: u };
+      }
+      return null;
+    }
+
+    function pauseAllScrollVideos() {
+      document.querySelectorAll('#clips-reels-container video').forEach(v => {
+        v.dataset.autoplayActive = 'false';
+        v.pause();
+      });
+    }
+
+    function toggleGlobalScrollMute() {
+      appState.scrollMuted = !appState.scrollMuted;
+      const btn = document.getElementById('scroll-mute-btn');
+      if (btn) btn.textContent = appState.scrollMuted ? '🔇' : '🔊';
+      document.querySelectorAll('#clips-reels-container video').forEach(v => {
+        v.muted = appState.scrollMuted;
+      });
+      showToast(appState.scrollMuted ? 'Muted' : 'Sound on');
+    }
+
+    function toggleSingleClipPlayPause(itemId) {
+      const vid = document.getElementById(`scroll-vid-${itemId}`);
+      const indicator = document.getElementById(`scroll-play-ind-${itemId}`);
+      if (!vid) return;
+      if (vid.paused) {
+        vid.muted = appState.scrollMuted;
+        vid.play().catch(() => {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        });
+        if (indicator) {
+          indicator.textContent = '▶';
+          indicator.classList.remove('hidden');
+          setTimeout(() => indicator.classList.add('hidden'), 420);
+        }
+      } else {
+        vid.pause();
+        if (indicator) {
+          indicator.textContent = '❚❚';
+          indicator.classList.remove('hidden');
+          setTimeout(() => indicator.classList.add('hidden'), 650);
+        }
+      }
+    }
+
+    function setupScrollVideoObserver() {
+      if (_scrollVideoObserver) _scrollVideoObserver.disconnect();
+      const container = document.getElementById('clips-reels-container');
+      if (!container) return;
+
+      _scrollVideoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const vid = entry.target.querySelector('video');
+          if (!vid) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6 && appState.activeTab === 'clips') {
+            vid.dataset.autoplayActive = 'true';
+            vid.muted = appState.scrollMuted;
+            if (vid.getAttribute('src')) {
+              vid.play().catch(() => {
+                vid.muted = true;
+                vid.play().catch(() => {});
+              });
+            }
+          } else {
+            vid.dataset.autoplayActive = 'false';
+            vid.pause();
+          }
+        });
+      }, { root: container, threshold: [0.6] });
+
+      container.querySelectorAll('.reel-slide').forEach(slide => {
+        _scrollVideoObserver.observe(slide);
+      });
+    }
+
+    function renderScrollFeed() {
+      const reelsContainer = document.getElementById('clips-reels-container');
+      const allVisible = getAllVisibleMediaItems();
+
+      if (allVisible.length === 0) {
+        reelsContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center p-6 text-center space-y-4">
+            <div class="matte-card rounded-3xl p-6 max-w-[320px] space-y-3">
+              <p class="text-[19px] brand-display">Nothing on Scroll yet</p>
+              <p class="text-[12.5px] font-semibold text-zinc-400">Tap the + button to post a Video Clip or Image Post. Everything uploaded on a public account appears everywhere across all accounts.</p>
+              <button onclick="openAddPostModal('clip')" class="tap-scale w-12 h-12 rounded-full bg-white text-black text-[24px] font-extrabold mx-auto flex items-center justify-center shadow-lg">+</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      reelsContainer.innerHTML = allVisible.map((clip, idx) => {
+        const owner = getUser(clip.ownerUsername) || appState.me;
+        const likesArr = clip.likes || [];
+        const repostArr = clip.repostedBy || [];
+        const savedArr = clip.savedBy || [];
+        const isLiked = likesArr.includes(appState.me.username);
+        const isReposted = repostArr.includes(appState.me.username);
+        const isSaved = savedArr.includes(appState.me.username);
+        const isFollowingOwner = appState.me.following.includes(owner.username);
+
+        const activeReposterHandle = isReposted
+          ? appState.me.username
+          : repostArr.find(h => appState.me.following.includes(h) || getUser(h));
+        const activeReposter = activeReposterHandle ? getUser(activeReposterHandle) : null;
+
+        return `
+          <div class="reel-slide relative w-full h-full bg-black flex flex-col justify-between overflow-hidden" ondblclick="doubleTapClip('${clip.id}')">
+            ${clip.isVideo
+              ? `<video id="scroll-vid-${clip.id}" data-media-id="${clip.mediaId}" data-autoplay-active="${idx === 0 ? 'true' : 'false'}" src="${blobUrlCache.get(clip.mediaId) || ''}" onclick="toggleSingleClipPlayPause('${clip.id}')" loop playsinline webkit-playsinline preload="auto" class="absolute inset-0 w-full h-full object-cover cursor-pointer"></video>`
+              : `<img data-media-id="${clip.mediaId}" src="${blobUrlCache.get(clip.mediaId) || ''}" style="filter:${clip.filter || 'none'}" class="absolute inset-0 w-full h-full object-contain bg-black" />`
+            }
+            <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/85 pointer-events-none"></div>
+
+            <div class="h-14"></div>
+
+            <div id="scroll-play-ind-${clip.id}" class="hidden pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-white text-4xl font-extrabold drop-shadow-lg"></div>
+
+            <div id="clip-burst-${clip.id}" class="hidden pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+              <span class="text-6xl animate-heart-pop">❤️</span>
+            </div>
+
+            <div class="relative z-10 p-4 pb-24 flex items-end justify-between gap-3">
+              <div class="flex-1 min-w-0 space-y-2">
+                ${activeReposter ? `
+                  <div onclick="visitUserProfile('${activeReposter.username}')" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full matte-card border border-white/15 animate-float-badge shadow-lg cursor-pointer">
+                    <div class="relative">
+                      <div class="w-6 h-6 rounded-full bg-white text-black overflow-hidden flex items-center justify-center text-[10px] font-extrabold border border-white">
+                        ${getAvatarInner(activeReposter, 'text-[10px]')}
+                      </div>
+                      <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-black text-[8px] font-extrabold flex items-center justify-center">🔁</span>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-zinc-200 inline-flex items-center gap-1">Reposted by @${activeReposter.username} ${activeReposter.verified ? verifiedTickSVG : ''}</span>
+                  </div>
+                ` : ''}
+
+                <div class="flex items-center gap-2">
+                  <div onclick="visitUserProfile('${owner.username}')" class="w-9 h-9 rounded-full bg-zinc-800 border border-white/20 overflow-hidden flex items-center justify-center font-extrabold text-xs text-white shrink-0 cursor-pointer">
+                    ${getAvatarInner(owner, 'text-xs')}
+                  </div>
+                  <button onclick="visitUserProfile('${owner.username}')" class="text-[14px] font-extrabold text-white flex items-center gap-1 hover:underline">
+                    <span>@${owner.username}</span>
+                    ${owner.verified ? verifiedTickSVG : ''}
+                  </button>
+                  ${owner.username !== appState.me.username ? `
+                    <button onclick="handleFollowAction('${owner.username}')" class="tap-scale px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isFollowingOwner ? 'bg-white/15 text-white' : 'bg-white text-black'}">
+                      ${isFollowingOwner ? 'Following' : 'Follow'}
+                    </button>
+                  ` : ''}
+                  ${clip.collab ? `
+                    <button onclick="visitUserProfile('${clip.collab}')" class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-extrabold text-white">🤝 @${clip.collab}</button>
+                  ` : ''}
+                </div>
+
+                <p class="text-[13.5px] font-bold text-white leading-snug">${clip.caption}</p>
+              </div>
+
+              <div class="flex flex-col items-center gap-3.5 shrink-0">
+                <button onclick="toggleClipLike('${clip.id}')" class="tap-scale flex flex-col items-center gap-1">
+                  <div class="w-11 h-11 rounded-full matte-card flex items-center justify-center text-lg ${isLiked ? 'text-rose-500' : 'text-white'}">
+                    ${isLiked ? '❤️' : '🤍'}
+                  </div>
+                  <span class="text-[11px] font-extrabold text-white">${likesArr.length}</span>
+                </button>
+
+                <button onclick="openClipComments('${clip.id}')" class="tap-scale flex flex-col items-center gap-1">
+                  <div class="w-11 h-11 rounded-full matte-card flex items-center justify-center text-lg text-white">💬</div>
+                  <span class="text-[11px] font-extrabold text-white">${(clip.comments || []).length}</span>
+                </button>
+
+                <button onclick="toggleClipRepost('${clip.id}')" class="tap-scale flex flex-col items-center gap-1">
+                  <div class="w-11 h-11 rounded-full matte-card flex items-center justify-center text-lg ${isReposted ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-300' : 'text-white'}">🔁</div>
+                  <span class="text-[11px] font-extrabold text-white">${repostArr.length}</span>
+                </button>
+
+                <button onclick="openClipShareModal('${clip.id}')" class="tap-scale flex flex-col items-center gap-1">
+                  <div class="w-11 h-11 rounded-full matte-card flex items-center justify-center text-lg text-white">↗️</div>
+                  <span class="text-[11px] font-extrabold text-white">Share</span>
+                </button>
+
+                <button onclick="toggleClipSave('${clip.id}')" class="tap-scale flex flex-col items-center gap-1">
+                  <div class="w-11 h-11 rounded-full matte-card flex items-center justify-center text-lg ${isSaved ? 'bg-white text-black' : 'text-white'}">🔖</div>
+                  <span class="text-[11px] font-extrabold text-white">${isSaved ? 'Saved' : 'Save'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      hydrateMediaElements(reelsContainer).then(() => {
+        setupScrollVideoObserver();
+      });
+    }
+
+    function doubleTapClip(id) {
+      const burst = document.getElementById(`clip-burst-${id}`);
+      if (burst) {
+        burst.classList.remove('hidden');
+        setTimeout(() => burst.classList.add('hidden'), 500);
+      }
+      const found = findMediaItemById(id);
+      if (found && !found.item.likes.includes(appState.me.username)) {
+        found.item.likes.push(appState.me.username);
+        saveNetwork();
+        renderScrollFeed();
+      }
+    }
+
+    function toggleClipLike(id) {
+      const found = findMediaItemById(id);
+      if (!found) return;
+      const idx = found.item.likes.indexOf(appState.me.username);
+      if (idx === -1) found.item.likes.push(appState.me.username);
+      else found.item.likes.splice(idx, 1);
+      saveNetwork();
+      renderScrollFeed();
+      renderMyProfileArea();
+    }
+
+    function toggleClipRepost(id) {
+      const found = findMediaItemById(id);
+      if (!found) return;
+      found.item.repostedBy = found.item.repostedBy || [];
+      const idx = found.item.repostedBy.indexOf(appState.me.username);
+      if (idx === -1) {
+        found.item.repostedBy.push(appState.me.username);
+        showToast('Reposted! Your circle avatar now floats for followers & mutuals');
+      } else {
+        found.item.repostedBy.splice(idx, 1);
+        showToast('Removed repost');
+      }
+      saveNetwork();
+      renderScrollFeed();
+      renderMyProfileArea();
+    }
+
+    function toggleClipSave(id) {
+      const found = findMediaItemById(id);
+      if (!found) return;
+      found.item.savedBy = found.item.savedBy || [];
+      const idx = found.item.savedBy.indexOf(appState.me.username);
+      if (idx === -1) {
+        found.item.savedBy.push(appState.me.username);
+        showToast('Saved to your profile');
+      } else {
+        found.item.savedBy.splice(idx, 1);
+        showToast('Removed from Saved');
+      }
+      saveNetwork();
+      renderScrollFeed();
+      renderMyProfileArea();
+    }
+
+    // ==================== UPLOAD POST OR CLIP MODAL ====================
+    function openAddPostModal(defaultKind = 'clip') {
+      setUploadKind(defaultKind);
+      document.getElementById('post-caption-input').value = '';
+      document.getElementById('post-collab-input').value = '';
+      document.getElementById('add-post-modal').classList.remove('hidden');
+    }
+
+    function closeAddPostModal() {
+      document.getElementById('add-post-modal').classList.add('hidden');
+      appState.pendingMediaFile = null;
+      appState.uploadFilter = 'none';
+      document.getElementById('upload-filter-bar').classList.add('hidden');
+      document.getElementById('upload-preview-box').innerHTML = `
+        <p class="text-2xl">+</p>
+        <p class="text-[13px] font-extrabold">Choose Video Clip or Image from Device</p>
+        <p class="text-[11.5px] font-semibold text-zinc-400">Publishes directly to Scroll & your Profile</p>
+      `;
+    }
+
+    function setUploadKind(kind) {
+      appState.uploadKind = kind;
+      const btnClip = document.getElementById('btn-kind-clip');
+      const btnPost = document.getElementById('btn-kind-post');
+      btnClip.className = kind === 'clip'
+        ? 'px-3 py-1 rounded-full text-[11.5px] font-extrabold bg-white text-black'
+        : 'px-3 py-1 rounded-full text-[11.5px] font-extrabold text-zinc-400';
+      btnPost.className = kind === 'post'
+        ? 'px-3 py-1 rounded-full text-[11.5px] font-extrabold bg-white text-black'
+        : 'px-3 py-1 rounded-full text-[11.5px] font-extrabold text-zinc-400';
+    }
+
+    function setUploadFilter(filterStr) {
+      appState.uploadFilter = filterStr;
+      const img = document.querySelector('#upload-preview-box img');
+      if (img) img.style.filter = filterStr;
+    }
+
+    function handlePostMediaSelect(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      appState.pendingMediaFile = file;
+      const isVid = file.type.startsWith('video/');
+      setUploadKind(isVid ? 'clip' : 'post');
+      const url = URL.createObjectURL(file);
+      document.getElementById('upload-filter-bar').classList.toggle('hidden', isVid);
+      document.getElementById('upload-preview-box').innerHTML = isVid
+        ? `<video src="${url}" muted loop playsinline autoplay class="max-h-48 mx-auto rounded-xl object-contain"></video>`
+        : `<img src="${url}" style="filter:${appState.uploadFilter}" class="max-h-48 mx-auto rounded-xl object-contain" />`;
+    }
+
+    async function publishPostOrClip() {
+      if (!appState.pendingMediaFile) {
+        showToast('Select a video clip or image first');
+        return;
+      }
+      const btn = document.getElementById('publish-post-btn');
+      btn.textContent = 'Publishing...';
+      btn.disabled = true;
+
+      try {
+        const isVideo = appState.pendingMediaFile.type.startsWith('video/');
+        const mediaId = await saveMediaBlobToIDB(appState.pendingMediaFile);
+        const rawCollab = document.getElementById('post-collab-input').value.trim().toLowerCase().replace(/^@/, '');
+        const validCollab = appState.network.users[rawCollab] ? rawCollab : '';
+
+        const newItem = {
+          id: (isVideo ? 'clp_' : 'pst_') + Date.now(),
+          mediaId,
+          isVideo,
+          filter: isVideo ? 'none' : appState.uploadFilter,
+          caption: document.getElementById('post-caption-input').value.trim() || (isVideo ? 'New clip on Gitgram' : 'New post on Gitgram'),
+          collab: validCollab,
+          likes: [],
+          repostedBy: [],
+          savedBy: [],
+          comments: [],
+          createdAt: Date.now()
+        };
+
+        if (isVideo) appState.me.clips.unshift(newItem);
+        else appState.me.posts.unshift(newItem);
+
+        saveNetwork();
+        const uploadedKind = isVideo ? 'clip' : 'post';
+        closeAddPostModal();
+        refreshAllUI();
+        switchMainTab('clips');
+        showToast(uploadedKind === 'clip'
+          ? 'Video clip published & playing in Scroll'
+          : 'Image post published to Scroll & your Profile');
+      } finally {
+        btn.textContent = 'Publish Now';
+        btn.disabled = false;
+      }
+    }
+
+    // ==================== COMMENTS (HEART & PIN) + SHARE ====================
+    function openClipComments(mediaId) {
+      appState.activeCommentMediaId = mediaId;
+      document.getElementById('new-comment-input').value = '';
+      renderClipCommentsList();
+      document.getElementById('comments-modal').classList.remove('hidden');
+    }
+
+    function closeCommentsModal() {
+      document.getElementById('comments-modal').classList.add('hidden');
+      appState.activeCommentMediaId = null;
+    }
+
+    function renderClipCommentsList() {
+      const found = findMediaItemById(appState.activeCommentMediaId);
+      const container = document.getElementById('comments-list-container');
+      if (!found) return;
+      const isMediaOwner = found.owner.username === appState.me.username;
+      const comments = [...(found.item.comments || [])].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      if (comments.length === 0) {
+        container.innerHTML = `<p class="text-center text-[12px] font-bold text-zinc-400 py-8">No comments yet. Start the conversation!</p>`;
+        return;
+      }
+
+      container.innerHTML = comments.map(c => {
+        const author = getUser(c.username) || { username: c.username, displayName: c.username };
+        const liked = (c.hearts || []).includes(appState.me.username);
+        return `
+          <div class="matte-input rounded-2xl p-3 flex items-start justify-between gap-2.5 ${c.pinned ? 'border border-white/25' : ''}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div onclick="closeCommentsModal(); visitUserProfile('${author.username}');" class="w-8 h-8 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center text-xs font-extrabold shrink-0 cursor-pointer">
+                ${getAvatarInner(author, 'text-xs')}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button onclick="closeCommentsModal(); visitUserProfile('${author.username}');" class="text-[12px] font-extrabold hover:underline">@${author.username}</button>
+                  ${author.verified ? verifiedTickSVG : ''}
+                  ${c.pinned ? '<span class="px-1.5 py-0.5 rounded bg-white/15 text-[9.5px] font-extrabold">📌 Pinned</span>' : ''}
+                </div>
+                <p class="text-[12.5px] font-semibold text-zinc-200 mt-0.5 break-words">${c.text}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${isMediaOwner ? `
+                <button onclick="togglePinComment('${c.id}')" title="Pin Comment" class="text-xs px-1.5 py-1 rounded-lg ${c.pinned ? 'bg-white text-black' : 'text-zinc-400'}">📌</button>
+              ` : ''}
+              <button onclick="toggleHeartComment('${c.id}')" class="flex items-center gap-1 text-xs font-extrabold ${liked ? 'text-rose-500' : 'text-zinc-400'}">
+                <span>${liked ? '❤️' : '🤍'}</span>
+                <span>${(c.hearts || []).length}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      hydrateMediaElements(container);
+    }
+
+    function submitClipComment(e) {
+      e.preventDefault();
+      const inp = document.getElementById('new-comment-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      const found = findMediaItemById(appState.activeCommentMediaId);
+      if (!found) return;
+      found.item.comments = found.item.comments || [];
+      found.item.comments.push({
+        id: 'cmt_' + Date.now(),
+        username: appState.me.username,
+        text,
+        hearts: [],
+        pinned: false,
+        ts: Date.now()
+      });
+      inp.value = '';
+      saveNetwork();
+      renderClipCommentsList();
+      renderScrollFeed();
+      renderMyProfileArea();
+    }
+
+    function toggleHeartComment(commentId) {
+      const found = findMediaItemById(appState.activeCommentMediaId);
+      const c = found?.item.comments.find(x => x.id === commentId);
+      if (!c) return;
+      c.hearts = c.hearts || [];
+      const idx = c.hearts.indexOf(appState.me.username);
+      if (idx === -1) c.hearts.push(appState.me.username);
+      else c.hearts.splice(idx, 1);
+      saveNetwork();
+      renderClipCommentsList();
+    }
+
+    function togglePinComment(commentId) {
+      const found = findMediaItemById(appState.activeCommentMediaId);
+      const c = found?.item.comments.find(x => x.id === commentId);
+      if (!c) return;
+      c.pinned = !c.pinned;
+      saveNetwork();
+      renderClipCommentsList();
+      showToast(c.pinned ? 'Comment pinned' : 'Comment unpinned');
+    }
+
+    function openClipShareModal(mediaId) {
+      appState.activeShareMediaId = mediaId;
+      const list = document.getElementById('share-targets-list');
+      const otherUsers = Object.values(appState.network.users).filter(u => u.username !== appState.me.username);
+      const myGroups = Object.values(appState.network.groups).filter(g => g.members.includes(appState.me.username) && g.members.length >= 2);
+
+      let html = '';
+      otherUsers.forEach(u => {
+        html += `
+          <div class="matte-input rounded-xl p-2.5 flex items-center justify-between">
+            <span class="text-[12.5px] font-extrabold">@${u.username}</span>
+            <button onclick="sendMediaToDirect('${u.username}')" class="tap-scale px-3 py-1 rounded-lg bg-white text-black text-[11px] font-extrabold">Send</button>
+          </div>
+        `;
+      });
+      myGroups.forEach(g => {
+        html += `
+          <div class="matte-input rounded-xl p-2.5 flex items-center justify-between">
+            <span class="text-[12.5px] font-extrabold">👥 ${g.name}</span>
+            <button onclick="sendMediaToGroup('${g.id}')" class="tap-scale px-3 py-1 rounded-lg bg-white text-black text-[11px] font-extrabold">Send</button>
+          </div>
+        `;
+      });
+
+      list.innerHTML = html || `<p class="text-[12px] font-bold text-zinc-400">Create another account or group to forward in-app, or use Copy Link above.</p>`;
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+      appState.activeShareMediaId = null;
+    }
+
+    function sendMediaToDirect(targetUsername) {
+      const found = findMediaItemById(appState.activeShareMediaId);
+      if (!found) return;
+      const chat = getOrCreateDirectChat(targetUsername);
+      chat.messages.push({
+        id: 'msg_' + Date.now(),
+        sender: appState.me.username,
+        text: found.item.caption,
+        sharedClipId: found.item.id,
+        ts: Date.now()
+      });
+      saveNetwork();
+      closeShareModal();
+      showToast(`Shared to @${targetUsername}`);
+    }
+
+    function sendMediaToGroup(groupId) {
+      const found = findMediaItemById(appState.activeShareMediaId);
+      const g = appState.network.groups[groupId];
+      if (!found || !g) return;
+      g.messages.push({
+        id: 'msg_' + Date.now(),
+        sender: appState.me.username,
+        text: found.item.caption,
+        sharedClipId: found.item.id,
+        ts: Date.now()
+      });
+      saveNetwork();
+      closeShareModal();
+      showToast(`Shared to ${g.name}`);
+    }
+
+    function copyCurrentShareLink() {
+      const url = `${window.location.origin}${window.location.pathname}#scroll-${appState.activeShareMediaId}`;
+      copyTextValue(url, 'Scroll link copied to clipboard');
+    }
+
+    function nativeWebShare() {
+      const url = `${window.location.origin}${window.location.pathname}#scroll-${appState.activeShareMediaId}`;
+      if (navigator.share) {
+        navigator.share({ title: 'Gitgram', url }).catch(() => {});
+      } else {
+        copyTextValue(url, 'Link copied for external sharing');
+      }
+    }
+
+    function openSharedClipFromChat(clipId) {
+      closeChatRoom();
+      switchMainTab('clips');
+    }
+
+    // ==================== UNIVERSAL PROFILE INSPECTION & PUBLIC/PRIVATE ENFORCEMENT ====================
+    function visitUserProfile(username) {
+      const clean = (username || '').toLowerCase().replace(/^@/, '');
+      if (!clean || clean === appState.me.username) {
+        closeVisitedProfile();
+        switchMainTab('profile');
+        return;
+      }
+      const user = getUser(clean);
+      if (!user) {
+        showToast('User not found');
+        return;
+      }
+      appState.visitedUsername = clean;
+      document.getElementById('visit-top-handle').textContent = `@${user.username}`;
+      document.getElementById('visit-profile-modal').classList.remove('hidden');
+      renderVisitedUserProfile();
+    }
+
+    function closeVisitedProfile() {
+      document.getElementById('visit-profile-modal').classList.add('hidden');
+      appState.visitedUsername = null;
+    }
+
+    function renderVisitedUserProfile() {
+      const user = getUser(appState.visitedUsername);
+      if (!user) return;
+      const body = document.getElementById('visit-profile-body');
+      const isFollowing = appState.me.following.includes(user.username);
+      const isRequested = (user.followRequests || []).includes(appState.me.username);
+      const allowed = canViewUserContent(user);
+
+      let followBtnLabel = 'Follow';
+      if (isFollowing) followBtnLabel = 'Following';
+      else if (isRequested) followBtnLabel = 'Requested';
+
+      const allMedia = [...(user.clips || []), ...(user.posts || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      body.innerHTML = `
+        <div class="matte-card rounded-3xl p-4 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div onclick="${allowed && user.stories?.length ? `openStoryViewer('${user.username}', 0)` : ''}" class="w-20 h-20 rounded-full ${allowed && user.stories?.length ? 'story-ring-active cursor-pointer' : 'p-0.5 bg-white/15'} shrink-0">
+              <div class="w-full h-full rounded-full bg-zinc-900 overflow-hidden flex items-center justify-center text-2xl font-extrabold">
+                ${getAvatarInner(user, 'text-2xl')}
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-[18px] brand-display truncate">${user.displayName}</h2>
+                ${user.verified ? verifiedTickSVG : ''}
+              </div>
+              <p class="text-[12.5px] font-bold text-zinc-400">@${user.username} • ${user.isPrivate ? '🔒 Private' : '🌐 Public'}</p>
+              <p class="text-[12.5px] font-semibold text-zinc-300 mt-1">${user.bio || ''}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="${allowed ? `openFollowListModal('${user.username}', 'followers')` : `showToast('Private account')`}" class="tap-scale matte-input rounded-2xl py-2.5 text-center">
+              <p class="text-[16px] brand-display">${user.followers.length}</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Followers</p>
+            </button>
+            <button onclick="${allowed ? `openFollowListModal('${user.username}', 'following')` : `showToast('Private account')`}" class="tap-scale matte-input rounded-2xl py-2.5 text-center">
+              <p class="text-[16px] brand-display">${user.following.length}</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Following</p>
+            </button>
+            <div class="matte-input rounded-2xl py-2.5 text-center">
+              <p class="text-[16px] brand-display">${user.posts.length}</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Posts</p>
+            </div>
+            <div class="matte-input rounded-2xl py-2.5 text-center">
+              <p class="text-[16px] brand-display">${user.clips.length}</p>
+              <p class="text-[10.5px] font-bold text-zinc-400">Clips</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="handleFollowAction('${user.username}')" class="tap-scale py-2.5 rounded-2xl text-[12.5px] font-extrabold ${isFollowing ? 'matte-input text-white' : 'bg-white text-black'}">${followBtnLabel}</button>
+            <button onclick="closeVisitedProfile(); openDirectRoom('${user.username}');" class="tap-scale py-2.5 rounded-2xl matte-input text-[12.5px] font-extrabold">1v1 Message</button>
+            <button onclick="sendCollabInvite('${user.username}')" class="tap-scale py-2.5 rounded-2xl matte-input text-[12.5px] font-extrabold">🤝 Collab</button>
+          </div>
+        </div>
+
+        ${!allowed ? `
+          <div class="matte-card rounded-3xl p-8 text-center space-y-2 border border-white/10">
+            <p class="text-3xl">🔒</p>
+            <h3 class="text-[16px] brand-display">This Account is Private</h3>
+            <p class="text-[12.5px] font-semibold text-zinc-400">Follow this account to see their posts, clips, stories, and followers/following lists. You can still send a 1v1 Message Request.</p>
+          </div>
+        ` : (allMedia.length === 0 ? `
+          <div class="matte-card rounded-3xl p-8 text-center text-[12.5px] font-bold text-zinc-400">No posts or clips uploaded yet.</div>
+        ` : `
+          <div class="grid grid-cols-3 gap-1.5">
+            ${allMedia.map(item => `
+              <div onclick="closeVisitedProfile(); switchMainTab('clips');" class="relative aspect-square rounded-2xl bg-zinc-900 overflow-hidden cursor-pointer border border-white/10">
+                ${item.isVideo
+                  ? `<video data-media-id="${item.mediaId}" src="${blobUrlCache.get(item.mediaId) || ''}" muted playsinline class="w-full h-full object-cover"></video><span class="absolute top-1.5 right-1.5 text-xs bg-black/60 px-1.5 py-0.5 rounded-md">▶</span>`
+                  : `<img data-media-id="${item.mediaId}" src="${blobUrlCache.get(item.mediaId) || ''}" style="filter:${item.filter || 'none'}" class="w-full h-full object-cover" />`
+                }
+              </div>
+            `).join('')}
+          </div>
+        `)}
+      `;
+      hydrateMediaElements(body);
+    }
+
+    function handleFollowAction(targetUsername) {
+      const target = getUser(targetUsername);
+      if (!target || target.username === appState.me.username) return;
+
+      const idx = appState.me.following.indexOf(target.username);
+      if (idx !== -1) {
+        // Unfollow
+        appState.me.following.splice(idx, 1);
+        target.followers = target.followers.filter(h => h !== appState.me.username);
+        showToast(`Unfollowed @${target.username}`);
+      } else if (target.isPrivate) {
+        target.followRequests = target.followRequests || [];
+        const rIdx = target.followRequests.indexOf(appState.me.username);
+        if (rIdx === -1) {
+          target.followRequests.push(appState.me.username);
+          showToast(`Follow request sent to Private account @${target.username}`);
+        } else {
+          target.followRequests.splice(rIdx, 1);
+          showToast('Follow request cancelled');
+        }
+      } else {
+        appState.me.following.push(target.username);
+        if (!target.followers.includes(appState.me.username)) target.followers.push(appState.me.username);
+        showToast(`Following @${target.username}`);
+      }
+
+      saveNetwork();
+      refreshAllUI();
+    }
+
+    function respondFollowRequest(fromUsername, accept) {
+      const requester = getUser(fromUsername);
+      appState.me.followRequests = (appState.me.followRequests || []).filter(h => h !== fromUsername);
+      if (accept && requester) {
+        if (!appState.me.followers.includes(fromUsername)) appState.me.followers.push(fromUsername);
+        if (!requester.following.includes(appState.me.username)) requester.following.push(appState.me.username);
+        showToast(`Approved @${fromUsername}'s follow request`);
+      } else {
+        showToast('Declined follow request');
+      }
+      saveNetwork();
+      refreshAllUI();
+    }
+
+    function sendCollabInvite(targetUsername) {
+      const chat = getOrCreateDirectChat(targetUsername);
+      chat.messages.push({
+        id: 'msg_' + Date.now(),
+        sender: appState.me.username,
+        text: `🤝 Hey @${targetUsername}, let's collab on a Gitgram clip!`,
+        ts: Date.now()
+      });
+      saveNetwork();
+      closeVisitedProfile();
+      openDirectRoom(targetUsername);
+    }
+
+    function openFollowListModal(username, kind) {
+      const user = getUser(username);
+      if (!user || !canViewUserContent(user)) return;
+      document.getElementById('follow-list-title').textContent = kind === 'followers'
+        ? `@${user.username}'s Followers`
+        : `@${user.username} Following`;
+      const handles = kind === 'followers' ? user.followers : user.following;
+      const box = document.getElementById('follow-list-items');
+      box.innerHTML = handles.length === 0
+        ? `<p class="text-center text-[12px] font-bold text-zinc-400 py-6">List is empty.</p>`
+        : handles.map(h => {
+            const u = getUser(h);
+            if (!u) return '';
+            return `
+              <div onclick="closeFollowListModal(); visitUserProfile('${u.username}');" class="p-2.5 rounded-2xl matte-input flex items-center justify-between cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center font-extrabold text-xs">${getAvatarInner(u)}</div>
+                  <div>
+                    <p class="text-[13px] font-extrabold flex items-center gap-1">${u.displayName} ${u.verified ? verifiedTickSVG : ''}</p>
+                    <p class="text-[11px] font-bold text-zinc-400">@${u.username}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-extrabold text-zinc-400">View →</span>
+              </div>
+            `;
+          }).join('');
+      hydrateMediaElements(box);
+      document.getElementById('follow-list-modal').classList.remove('hidden');
+    }
+
+    function closeFollowListModal() {
+      document.getElementById('follow-list-modal').classList.add('hidden');
+    }
+
+    // ==================== OWN PROFILE & EDITING ====================
+    function setProfileSubTab(tab) {
+      appState.profileSubTab = tab;
+      document.querySelectorAll('.ptab-btn').forEach(btn => {
+        const active = btn.dataset.ptab === tab;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-black', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+      renderMyProfileArea();
+    }
+
+    function renderMyProfileArea() {
+      const me = appState.me;
+      document.getElementById('my-profile-name').textContent = me.displayName;
+      document.getElementById('my-profile-handle').textContent = `@${me.username} • ${me.isPrivate ? '🔒 Private' : '🌐 Public'}`;
+      document.getElementById('my-profile-bio').textContent = me.bio || '';
+
+      const tickEl = document.getElementById('my-profile-tick');
+      tickEl.innerHTML = me.verified ? verifiedTickSVG : '';
+      tickEl.classList.toggle('hidden', !me.verified);
+
+      const avatarEl = document.getElementById('my-profile-avatar');
+      avatarEl.innerHTML = getAvatarInner(me, 'text-2xl');
+      hydrateMediaElements(avatarEl);
+
+      const ringEl = document.getElementById('my-profile-story-ring');
+      const hasStories = me.stories && me.stories.length > 0;
+      ringEl.className = `w-20 h-20 rounded-full ${hasStories ? 'story-ring-active' : 'p-0.5 bg-white/15'} cursor-pointer transition-transform active:scale-95`;
+
+      document.getElementById('stat-followers').textContent = me.followers.length;
+      document.getElementById('stat-following').textContent = me.following.length;
+      document.getElementById('stat-posts').textContent = me.posts.length;
+      document.getElementById('stat-clips').textContent = me.clips.length;
+
+      const area = document.getElementById('profile-content-area');
+      const sub = appState.profileSubTab;
+      let items = [];
+
+      if (sub === 'posts') items = me.posts || [];
+      else if (sub === 'clips') items = me.clips || [];
+      else if (sub === 'reposts') {
+        items = getAllVisibleMediaItems().filter(x => (x.repostedBy || []).includes(me.username));
+      } else if (sub === 'saved') {
+        items = getAllVisibleMediaItems().filter(x => (x.savedBy || []).includes(me.username));
+      }
+
+      if (items.length === 0) {
+        area.innerHTML = `<div class="matte-card rounded-2xl p-6 text-center text-[12px] font-bold text-zinc-400">No ${sub} yet.</div>`;
+        return;
+      }
+
+      area.innerHTML = `
+        <div class="grid grid-cols-3 gap-1.5">
+          ${items.map(item => `
+            <div onclick="switchMainTab('clips')" class="relative aspect-square rounded-2xl bg-zinc-900 overflow-hidden cursor-pointer border border-white/10">
+              ${item.isVideo
+                ? `<video data-media-id="${item.mediaId}" src="${blobUrlCache.get(item.mediaId) || ''}" muted playsinline class="w-full h-full object-cover"></video><span class="absolute top-1.5 right-1.5 text-xs bg-black/60 px-1.5 py-0.5 rounded-md">▶</span>`
+                : `<img data-media-id="${item.mediaId}" src="${blobUrlCache.get(item.mediaId) || ''}" style="filter:${item.filter || 'none'}" class="w-full h-full object-cover" />`
+              }
+            </div>
+          `).join('')}
+        </div>
+      `;
+      hydrateMediaElements(area);
+    }
+
+    function openEditProfileModal() {
+      document.getElementById('edit-name-input').value = appState.me.displayName;
+      document.getElementById('edit-bio-input').value = appState.me.bio || '';
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('edit-profile-modal').classList.add('hidden');
+    }
+
+    async function updateMyAvatarFile(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const mid = await saveMediaBlobToIDB(file);
+      appState.me.avatarMediaId = mid;
+      saveNetwork();
+      refreshAllUI();
+      showToast('Profile photo updated');
+    }
+
+    function saveProfileEdits() {
+      const name = document.getElementById('edit-name-input').value.trim();
+      const bio = document.getElementById('edit-bio-input').value.trim();
+      if (name) appState.me.displayName = name;
+      appState.me.bio = bio;
+      saveNetwork();
+      closeEditProfileModal();
+      refreshAllUI();
+      showToast('Profile saved');
+    }
+
+    // ==================== PRIVACY SETTINGS & GMAIL BLUE TICK VERIFICATION SYSTEM ====================
+    function setAccountPrivacy(isPrivate) {
+      appState.me.isPrivate = isPrivate;
+      saveNetwork();
+      syncPrivacyAndSettingsUI();
+      refreshAllUI();
+      showToast(isPrivate ? 'Account switched to Private 🔒' : 'Account switched to Public 🌐');
+    }
+
+    function syncPrivacyAndSettingsUI() {
+      const me = appState.me;
+      document.getElementById('settings-display-name').textContent = me.displayName;
+      document.getElementById('settings-handle').textContent = `@${me.username}`;
+
+      const sAvatar = document.getElementById('settings-avatar');
+      sAvatar.innerHTML = getAvatarInner(me, 'text-base');
+      hydrateMediaElements(sAvatar);
+
+      const sTick = document.getElementById('settings-verified-badge');
+      sTick.innerHTML = me.verified ? verifiedTickSVG : '';
+      sTick.classList.toggle('hidden', !me.verified);
+
+      const pill = document.getElementById('privacy-status-pill');
+      const btnPub = document.getElementById('btn-set-public');
+      const btnPriv = document.getElementById('btn-set-private');
+      if (me.isPrivate) {
+        pill.textContent = '🔒 Private';
+        pill.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold shrink-0';
+        btnPriv.className = 'tap-scale py-2.5 px-3 rounded-2xl text-[12.5px] font-extrabold bg-white text-black';
+        btnPub.className = 'tap-scale py-2.5 px-3 rounded-2xl text-[12.5px] font-extrabold matte-input text-zinc-300';
+      } else {
+        pill.textContent = '🌐 Public';
+        pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold shrink-0';
+        btnPub.className = 'tap-scale py-2.5 px-3 rounded-2xl text-[12.5px] font-extrabold bg-white text-black';
+        btnPriv.className = 'tap-scale py-2.5 px-3 rounded-2xl text-[12.5px] font-extrabold matte-input text-zinc-300';
+      }
+
+      // Blue Tick Verification Card Population
+      document.getElementById('owner-gmail-input').value = me.ownerGmail || 'owner.gitgram@gmail.com';
+      document.getElementById('applicant-gmail-input').value = me.applicantGmail || '';
+      document.getElementById('req-public-check').textContent = me.isPrivate ? 'Switch to Public' : 'Ready';
+      document.getElementById('req-public-check').className = me.isPrivate ? 'text-amber-300 font-extrabold' : 'text-emerald-400 font-extrabold';
+      document.getElementById('req-stats-summary').textContent = `${me.followers.length} followers • ${me.posts.length} posts • ${me.clips.length} clips`;
+
+      const statusBadge = document.getElementById('bt-status-badge');
+      statusBadge.textContent = me.verificationStatus || 'Not Submitted';
+      if (me.verified) {
+        statusBadge.className = 'px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 text-[10.5px] font-extrabold shrink-0';
+      } else if (me.verificationStatus === 'Denied • No Blue Tick') {
+        statusBadge.className = 'px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10.5px] font-extrabold shrink-0';
+      } else if (me.verificationStatus === 'Pending Review') {
+        statusBadge.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10.5px] font-extrabold shrink-0';
+      } else {
+        statusBadge.className = 'px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 text-[10.5px] font-extrabold shrink-0';
+      }
+
+      if (me.verificationNote) {
+        document.getElementById('bt-decision-note').textContent = me.verificationNote;
+      }
+
+      // Find most viral clip/post by likes
+      const allMine = [...(me.clips || []), ...(me.posts || [])];
+      allMine.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
+      const topItem = allMine[0];
+      const viralSummary = topItem
+        ? `"${topItem.caption}" (${topItem.likes?.length || 0} likes)`
+        : 'No clips uploaded yet';
+
+      const ownerEmail = document.getElementById('owner-gmail-input').value.trim() || 'owner.gitgram@gmail.com';
+      const inviteMsg = `Hello Gitgram Verification Owner (${ownerEmail}),\n\nI am applying for an official Blue Tick badge on Gitgram.\n• Account: ${me.displayName} (@${me.username})\n• Followers: ${me.followers.length}\n• Posts Uploaded: ${me.posts.length}\n• Video Clips Uploaded: ${me.clips.length}\n• Most Viral Post/Clip: ${viralSummary}\n\nPlease review my creator profile and reply with your verification decision.`;
+      document.getElementById('verification-invite-text').value = inviteMsg;
+    }
+
+    function saveOwnerGmail() {
+      const val = document.getElementById('owner-gmail-input').value.trim();
+      if (!val || !val.includes('@')) {
+        showToast('Enter a valid Owner Gmail address');
+        return;
+      }
+      if (appState.me.ownerGmail !== val) {
+        appState.me.ownerGmail = val;
+        appState.me.verificationStatus = 'Not Submitted';
+        appState.me.verificationNote = `Owner Gmail updated to ${val}. Submit your application to this address.`;
+      }
+      saveNetwork();
+      syncPrivacyAndSettingsUI();
+      showToast(`Owner Gmail set to ${val}`);
+    }
+
+    function copyVerificationMessage() {
+      const txt = document.getElementById('verification-invite-text').value;
+      copyTextValue(txt, 'Verification invitation copied');
+    }
+
+    function submitBlueTickApplication() {
+      const applicantEmail = document.getElementById('applicant-gmail-input').value.trim();
+      if (!applicantEmail || !applicantEmail.includes('@')) {
+        showToast('Enter your Applicant Gmail first');
+        return;
+      }
+      appState.me.applicantGmail = applicantEmail;
+      appState.me.verificationStatus = 'Pending Review';
+      appState.me.verificationNote = `Application sent from ${applicantEmail} to ${appState.me.ownerGmail}. Awaiting Owner Gmail reply.`;
+      saveNetwork();
+      syncPrivacyAndSettingsUI();
+      showToast('Verification application submitted');
+    }
+
+    function openGmailComposeLink() {
+      const to = encodeURIComponent(document.getElementById('owner-gmail-input').value.trim());
+      const subject = encodeURIComponent(`Gitgram Blue Tick Verification - @${appState.me.username}`);
+      const body = encodeURIComponent(document.getElementById('verification-invite-text').value);
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subject}&body=${body}`, '_blank');
+    }
+
+    function processOwnerGmailReply() {
+      const reply = document.getElementById('owner-reply-input').value.trim();
+      if (!reply) {
+        showToast('Paste or enter the Owner Gmail reply');
+        return;
+      }
+      quickOwnerDecision(reply);
+    }
+
+    function quickOwnerDecision(replyText) {
+      const lower = replyText.toLowerCase();
+      const isApproved = /\b(yes|alright|accepted|approved|granted|verified)\b/.test(lower);
+      const isDenied = /\b(denied|no|rejected|sorry|decline)\b/.test(lower);
+
+      if (isApproved && !isDenied) {
+        appState.me.verified = true;
+        appState.me.verificationStatus = 'Approved • Verified';
+        appState.me.verificationNote = `Owner (${appState.me.ownerGmail}) replied: "${replyText}" — Blue Tick activated!`;
+        showToast('Blue Tick Approved & Activated!');
+      } else if (isDenied) {
+        appState.me.verified = false;
+        appState.me.verificationStatus = 'Denied • No Blue Tick';
+        appState.me.verificationNote = `Owner (${appState.me.ownerGmail}) replied: "${replyText}" — Blue Tick denied.`;
+        showToast('Application Denied • No Blue Tick');
+      } else {
+        showToast('Reply must include "Yes/Approved" or "Denied/No"');
+        return;
+      }
+
+      document.getElementById('owner-reply-input').value = '';
+      saveNetwork();
+      refreshAllUI();
+    }
+
+    function copyTextValue(text, toastMsg = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMsg);
+      } catch {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== GLOBAL UI REFRESH ====================
+    function refreshAllUI() {
+      const me = appState.me;
+      document.getElementById('header-account-handle').textContent = `@${me.username}`;
+      const hTick = document.getElementById('header-account-tick');
+      hTick.innerHTML = me.verified ? verifiedTickSVG : '';
+      hTick.classList.toggle('hidden', !me.verified);
+
+      const navDot = document.getElementById('nav-profile-dot');
+      navDot.innerHTML = getAvatarInner(me, 'text-[10px]');
+      hydrateMediaElements(navDot);
+
+      syncPrivacyAndSettingsUI();
+      renderStoriesStrip();
+      renderChatsList();
+      renderMyProfileArea();
+      if (appState.activeTab === 'clips') renderScrollFeed();
+      if (appState.activeChatId) renderRoomMessages();
+      if (appState.visitedUsername) renderVisitedUserProfile();
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await openMediaDB();
+      await applySavedWallpaper();
+      ensureCurrentSession();
+      refreshAllUI();
+    });
+  </script>
+</body>
+</html>
